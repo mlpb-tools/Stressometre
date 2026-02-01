@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🧠 Quiz : Évalue ton niveau de stress</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+
+    :root{
+      /* LS4YOU-ish playful palette (inspired by your screenshot) */
+      --mint: #46e3cf;
+      --mint-dark:#24cbb7;
+      --yellow:#f6c744;
+      --pink:#ffa0a8;
+      --coral:#ff6b7a;
+      --ink:#1d2430;
+      --muted:#6b7280;
+      --bg:#f6f8fb;
+      --card:#ffffff;
+      --line:#e9eef5;
+      --shadow: 0 14px 30px rgba(17,24,39,.10);
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      font-family:'Inter',sans-serif;
+      background:
+        radial-gradient(1100px 520px at 10% -10%, rgba(70,227,207,.20), transparent 60%),
+        radial-gradient(900px 520px at 90% 0%, rgba(246,199,68,.18), transparent 55%),
+        radial-gradient(1000px 520px at 80% 110%, rgba(255,160,168,.18), transparent 60%),
+        var(--bg);
+      min-height:100vh;
+      margin:0;
+      padding:24px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:var(--ink);
+    }
+
+    /* Card */
+    .container{
+      width:100%;
+      max-width:920px;
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:22px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+
+    /* Top playful bar (colored pills + page number) */
+    .ls-topbar{
+      position:relative;
+      padding:14px 18px 10px 18px;
+      background:linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,.92));
+      border-bottom:1px solid var(--line);
+    }
+    .pill-row{
+      display:grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr 120px;
+      gap:16px;
+      align-items:center;
+    }
+    .pill{
+      height:26px;
+      border-radius:999px;
+      filter:saturate(1.02);
+    }
+    .pill.mint{ background:var(--mint); }
+    .pill.yellow{ background:var(--yellow); }
+    .pill.pink{ background:var(--pink); }
+    .pill.num{
+      display:flex;
+      justify-content:flex-end;
+      align-items:center;
+      padding-right:16px;
+      background:var(--yellow);
+      color:#b61d2a;
+      font-weight:800;
+      letter-spacing:.4px;
+    }
+
+    /* Header with logo + title + icon */
+    .ls-header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:18px 22px 8px 22px;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width: 220px;
+    }
+    .brand img{
+      width:62px;
+      height:auto;
+      display:block;
+    }
+    .titlewrap{
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .info-badge{
+      width:44px;
+      height:44px;
+      border-radius:999px;
+      background:rgba(255,160,168,.35);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      border:1px solid rgba(255,160,168,.55);
+      flex:0 0 auto;
+    }
+    .info-badge span{
+      font-weight:900;
+      color:#ffffff;
+      font-size:22px;
+      line-height:1;
+      transform:translateY(-1px);
+      text-shadow:0 2px 10px rgba(0,0,0,.10);
+    }
+    .ls-title{
+      margin:0;
+      font-size:34px;
+      line-height:1.05;
+      font-weight:900;
+      letter-spacing:.4px;
+      color:var(--mint);
+      text-transform:uppercase;
+    }
+
+    /* Inner content padding */
+    .content{
+      padding:16px 22px 24px 22px;
+    }
+
+    /* Intro card block */
+    .intro-block{
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:18px 18px;
+      background:linear-gradient(180deg, rgba(70,227,207,.08), rgba(255,255,255,0));
+    }
+
+    /* Section header */
+    .section-header{
+      font-size:22px;
+      font-weight:900;
+      letter-spacing:.2px;
+      margin:4px 0 14px 0;
+      text-align:left;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .section-tag{
+      height:10px;
+      width:52px;
+      border-radius:999px;
+      display:inline-block;
+    }
+    .tag-mint{ background:var(--mint); }
+    .tag-coral{ background:var(--coral); }
+    .tag-yellow{ background:var(--yellow); }
+    .tag-green{ background:#5bdc8b; }
+    .tag-ink{ background:#111827; }
+
+    /* Question groups */
+    .question-group{
+      margin-bottom:14px;
+      border:1px solid var(--line);
+      background:#fff;
+      border-radius:16px;
+      padding:14px 14px;
+    }
+    .question-text{
+      font-size:16px;
+      font-weight:700;
+      margin:0 0 10px 0;
+      color:#243041;
+    }
+
+    /* Options */
+    .options-group{
+      display:grid;
+      gap:8px;
+    }
+    .options-group label{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background:#fbfdff;
+      cursor:pointer;
+      transition:transform .08s ease, box-shadow .12s ease, background-color .12s ease;
+      user-select:none;
+    }
+    .options-group label:hover{
+      background:#f4fffe;
+      box-shadow:0 8px 18px rgba(17,24,39,.06);
+      transform:translateY(-1px);
+    }
+
+    /* Custom radios */
+    .options-group input[type="radio"]{
+      appearance:none;
+      width:18px;
+      height:18px;
+      border-radius:999px;
+      border:2px solid #b7c3d6;
+      position:relative;
+      flex:0 0 auto;
+      background:#fff;
+      box-shadow: inset 0 0 0 4px transparent;
+    }
+    .options-group input[type="radio"]:checked{
+      border-color:var(--mint-dark);
+      box-shadow: inset 0 0 0 4px var(--mint);
+    }
+
+    /* Buttons */
+    .button{
+      width:100%;
+      padding:12px 16px;
+      border:none;
+      border-radius:14px;
+      font-size:16px;
+      font-weight:800;
+      color:#0b2a26;
+      background:linear-gradient(135deg, var(--mint), rgba(70,227,207,.75));
+      cursor:pointer;
+      transition:transform .10s ease, filter .15s ease, box-shadow .15s ease;
+      box-shadow:0 14px 24px rgba(36,203,183,.20);
+    }
+    .button:hover{
+      filter:saturate(1.05) brightness(1.02);
+      transform:translateY(-1px);
+    }
+    .button:active{ transform:translateY(0); }
+    .button:disabled{
+      background:#d7dee9;
+      color:#6b7280;
+      box-shadow:none;
+      cursor:not-allowed;
+    }
+
+    .button.secondary{
+      background:linear-gradient(135deg, #94a3b8, #6b7280);
+      color:#fff;
+      box-shadow:0 14px 24px rgba(107,114,128,.18);
+    }
+
+    /* Error */
+    .error-message{
+      color:#e11d48;
+      margin:10px 0 0 0;
+      text-align:left;
+      font-size:13px;
+      font-weight:700;
+    }
+    .hidden{ display:none; }
+
+    /* Result card */
+    .result-box{
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:18px;
+      background:linear-gradient(180deg, rgba(246,199,68,.12), rgba(255,255,255,0));
+      text-align:center;
+    }
+
+    /* Responsive */
+    @media (max-width: 720px){
+      .pill-row{ grid-template-columns: 1fr 1fr 1fr 1fr 92px; gap:10px; }
+      .ls-title{ font-size:26px; }
+      .brand{ min-width:auto; }
+      .brand img{ width:54px; }
+      .info-badge{ width:40px; height:40px; }
+      .content{ padding:14px 16px 20px 16px; }
+      .ls-header{ padding:16px 16px 8px 16px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="quiz-container" class="container">
+
+    <!-- Top pills bar -->
+    <div class="ls-topbar" aria-hidden="true">
+      <div class="pill-row">
+        <div class="pill mint"></div>
+        <div class="pill yellow"></div>
+        <div class="pill pink"></div>
+        <div class="pill mint"></div>
+        <div class="pill num">23</div>
+      </div>
+    </div>
+
+    <!-- Header: logo + LS title -->
+    <div class="ls-header">
+      <div class="brand">
+        <img
+          src="https://www.lifeskills4youth.eu/wp-content/uploads/2024/07/LS4YOU_Logo.png"
+          alt="LS4YOU"
+          loading="lazy"
+        />
+      </div>
+
+      <div class="titlewrap">
+        <div class="info-badge" aria-hidden="true"><span>i</span></div>
+        <h1 class="ls-title">EXERCICE LS4YOU</h1>
+      </div>
+
+      <!-- right spacer to keep balance -->
+      <div style="width:62px;"></div>
+    </div>
+
+    <div class="content">
+
+      <!-- Introduction Section -->
+      <div id="intro-section" class="quiz-section">
+        <div class="intro-block">
+          <h2 class="text-2xl font-extrabold text-center mb-3" style="color:var(--ink);">
+            🧠 Évalue ton niveau de stress
+          </h2>
+          <p class="text-base text-center mb-5" style="color:var(--muted);">
+            Réponds à 39 questions simples pour mieux comprendre comment tu vis le stress au quotidien.
+            À la fin, découvre ton profil personnalisé !
+          </p>
+          <button id="start-quiz-button" class="button">Commencer le quiz</button>
+        </div>
+      </div>
+
+      <!-- Quiz Sections (initially hidden) -->
+      <div id="quiz-sections" class="hidden">
+
+        <!-- Section 1: Signaux physiques -->
+        <div id="section-1" class="quiz-section hidden">
+          <div class="section-header">
+            <span class="section-tag tag-mint"></span>
+            🔵 Signaux physiques
+          </div>
+
+          <div class="question-group" data-section="1" data-question-id="q1">
+            <p class="question-text">1. Est-ce que tu ressens parfois des douleurs à l’estomac ou des nausées sans raison évidente ?</p>
+            <div class="options-group">
+              <label><input type="radio" name="q1" value="0" required> Jamais</label>
+              <label><input type="radio" name="q1" value="1"> Parfois</label>
+              <label><input type="radio" name="q1" value="2"> Souvent</label>
+            </div>
+          </div>
+
+          <div class="question-group" data-section="1" data-question-id="q2">
+            <p class="question-text">2. Est-ce que ton cœur s’emballe même quand tu ne fais rien de physique ?</p>
+            <div class="options-group">
+              <label><input type="radio" name="q2" value="0" required> Jamais</label>
+              <label><input type="radio" name="q2" value="1"> Parfois</label>
+              <label><input type="radio" name="q2" value="2"> Souvent</label>
+            </div>
+          </div>
+
+          <div class="question-group" data-section="1" data-question-id="q3">
+            <p class="question-text">3. As-tu du mal à respirer ou à reprendre ton souffle sans avoir fait d’effort ?</p>
+            <div class="options-group">
+              <label><input type="radio" name="q3" value="0" required> Jamais</label>
+              <label><input type="radio" name="q3" value="1"> Parfois</label>
+              <label><input type="radio" name="q3" value="2"> Souvent</label>
+            </div>
+          </div>
+
+          <div class="question-group" data-section="1" data-question-id="q4">
+            <p class="question-text">4. Est-ce que tu transpires plus que d’habitude, même sans bouger ?</p>
+            <div class="options-group">
+              <label><input type="radio" name="q4" value="0" required> Jamais</label>
+              <label><input type="radio" name="q4" value="1"> Parfois</label>
+              <label><input type="radio" name="q4" value="2"> Souvent</label>
+            </div>
+          </div>
+
+          <div class="question-group" data-section="1" data-question-id="q5">
+            <p class="question-text">5. As-tu remarqué que tu manges trop ou pas assez en ce moment ?</p>
+            <div class="options-group">
+              <label><input type="radio" name="q5" value="0" required> Jamais</label>
+              <label><input type="radio" name="q5" value="1"> Parfois</label>
+              <label><input type="radio" name="q5" value="2"> Souvent</label>
+            </div>
+          </div>
+
+          <div class="question-group" data-section="1" data-question-id="q6">
+            <p class="question-text">6. Est-ce que tu te sens souvent crevé(e), même après avoir dormi ?</p>
+            <div class="options-group">
+              <label><input type="radio" name="q6" value="0" required> Jamais</label>
+              <label><input type="radio" name="q6" value="1"> Parfois</label>
+              <label><input type="radio" name="q6" value="2"> Souvent</label>
+            </div>
+          </div>
+
+          <p id="error-message-1" class="error-message hidden">Veuillez répondre à toutes les questions de cette section.</p>
+          <button onclick="nextSection()" class="button mt-4">Suivant</button>
+        </div>
+
+        <!-- Section 2: Signaux émotionnels -->
+        <div id="section-2" class="quiz-section hidden">
+          <div class="section-header">
+            <span class="section-tag tag-coral"></span>
+            🔴 Signaux émotionnels
+          </div>
+
+          <div class="question-group" data-section="2" data-question-id="q7">
+            <p class="question-text">7. Te sens-tu souvent stressé(e) ou inquiet(e), sans vraiment savoir pourquoi ?</p>
+            <div class="options-group">
+              <label><input type="radio" name="q7" value="0" required> Jamais</label>
+              <label><input type="radio" name="q7" value="1"> Parfois</label>
+              <label><input type="radio" name="q7" value="2"> Souvent</label>
+            </div>
+          </div>
+
+          <div class="question-group" data-section="2" data-question-id="q8">
+            <p class="question-text">8. Est-ce que tu t’énerves ou t’agaces plus facilement que d’habitude ?</p>
+            <div class="options-group">
+              <label><input type="radio" name="q8" value="0" required> Jamais</label>
+              <label><input type="radio" name="q8" value="1"> Parfois</label>
+              <label><input type="radio" name="q8" value="2"> Souvent</label>
+            </div>
+          </div>
+
+          <div class="question-group" data-section="2" data-question-id="q9">
+            <p class="question-text">9. Est-ce que tu ressens souvent un gros coup de blues ou une tristesse qui revient ?</p>
+            <div class="options-group">
+              <label><input type="radio" name="q9" value="0" required> Jamais</label>
+              <label><input type="radio" name="q9" value="1"> Parfois</label>
+              <label><input type="radio" name="q9" value="2"> Souvent</label>
+            </div>
+          </div>
+
+          <div class="question-group" data-section="2" data-question-id="q10">
+            <p class="question-text">10. As-tu l’impression d’avoir trop de choses à gérer et que c’est trop pour toi ?</p>
+            <div class="options-group">
+              <label><input type="radio" name="q10" value="0" required> Jamais</label>
+              <label><input type="radio" name="q10" value="1"> Parfois</label>
+              <label><input type="radio" name="q10" value="2"> Souvent</label>
+            </div>
+          </div>
+
+          <div class="question-group" data-section="2" data-question-id="q11">
+            <p class="question-text">11. Est-ce que ton humeur fait souvent le yo-yo dans une même journée ?</p>
+            <div class="options-group">
+              <label><input type="radio" name="q11" value="0" required> Jamais</label>
+              <label><input type="radio" name="q11" value="1"> Parfois</label>
+              <label><input type="radio" name="q11" value="2"> Souvent</label>
+            </div>
+          </div>
+
+          <div class="question-group" data-section="2" data-question-id="q12">
+            <p class="question-text">12. Te sens-tu souvent hyper tendu(e) ou agité(e) sans raison ?</p>
+            <div class="options-group">
+              <label><input type="radio" name="q12" value="0" required> Jamais</label>
+              <label><input type="radio" name="q12" value="1"> Parfois</label>
+              <label><input type="radio" name="q12" value="2"> Souvent</label>
+            </div>
+          </div>
+
+          <div class="question-group" data-section="2" data-question-id="q13">
+            <p class="question-text">13. Est-ce que tu pleures plus facilement que d’habitude ?</p>
+            <div class="options-group">
+              <label><input type="radio" name="q13" value="0" required> Jamais</label>
+              <label><input type="radio" name="q13" value="1"> Parfois</label>
+              <label><input type="radio" name="q13" value="2"> Souvent</label>
+            </div>
+          </div>
+
+          <div class="question-group" data-section="2" data-question-id="q14">
+            <p class="question-text">14. Est-ce que tu as l’impression d’être coupé(e) de tes émotions, comme si tu étais déconnecté(e) ?</p>
+            <div class="options-group">
+              <label><input type="radio" name="q14" value="0" required> Jamais</label>
+              <label><input type="radio" name="q14" value="1"> Parfois</label>
+              <label><input type="radio" name="q14" value="2"> Souvent</label>
+            </div>
+          </div>
+
+          <p id="error-message-2" class="error-message hidden">Veuillez répondre à toutes les questions de cette section.</p>
+          <button onclick="nextSection()" class="button mt-4">Suivant</button>
+        </div>
+
+        <!-- Section 3: Signaux cognitifs -->
+        <div id="section-3" class="quiz-section hidden">
+          <div class="section-header">
+            <span class="section-tag tag-yellow"></span>
+            🟡 Signaux cognitifs
+          </div>
+
+          <div class="question-group" data-section="3" data-question-id="q15">
+            <p class="question-text">15. As-tu du mal à te concentrer quand tu dois faire quelque chose ?</p>
+            <div class="options-group">
+              <label><input type="radio" name="q15" value="0" required> Jamais</label>
+              <label><input type="radio" name="q15" value="1"> Parfois</label>
+              <label><input type="radio" name="q15" value="2"> Souvent</label>
+            </div>
+          </div>
+
+          <div class="question-group" data-section="3" data-question-id="q16">
+            <p class="question-text">16. Est-ce que tu oublies souvent des trucs importants ou des choses simples ?</p>
+            <div class="options-group">
+              <label><input type="radio" name="q16" value="0" required> Jamais</label>
+              <label><input type="radio" name="q16" value="1"> Parfois</label>
+              <label><input type="radio" name="q16" value="2"> Souvent</label>
+            </div>
+          </div>
+
+          <div class="question-group" data-section="3" data-question-id="q17">
+            <p class="question-text">17. Est-ce que ton cerveau tourne en boucle avec des pensées qui t’inquiètent ?</p>
+            <div class="options-group">
+              <label><input type="radio" name="q17" value="0" required> Jamais</label>
+              <label><input type="radio" name="q17" value="1"> Parfois</label>
+              <label><input type="radio" name="q17" value="2"> Souvent</label>
+            </div>
+          </div>
+
+          <div class="question-group" data-section="3" data-question-id="q18">
+            <p class="question-text">18. As-tu du mal à prendre des décisions, même pour des choses simples ?</p>
+            <div class="options-group">
+              <label><input type="radio" name="q18" value="0" required> Jamais</label>
+              <label><input type="radio" name="q18" value="1"> Parfois</label>
+              <label><input type="radio" name="q18" value="2"> Souvent</label>
+            </div>
+          </div>
+
+          <div class="question-group" data-section="3" data-question-id="q19">
+            <p class="question-text">19. Est-ce que tu as tendance à penser négativement sur toi ou sur ce qui t’arrive ?</p>
+            <div class="options-group">
+              <label><input type="radio" name="q19" value="0" required> Jamais</label>
+              <label><input type="radio" name="q19" value="1"> Parfois</label>
+              <label><input type="radio" name="q19" value="2"> Souvent</label>
+            </div>
+          </div>
+
+          <div class="question-group" data-section="3" data-question-id="q20">
+            <p class="question-text">20. As-tu du mal à organiser tes idées ou à rester clair(e) dans ta tête ?</p>
+            <div class="options-group">
+              <label><input type="radio" name="q20" value="0" required> Jamais</label>
+              <label><input type="radio" name="q20" value="1"> Parfois</label>
+              <label><input type="radio" name="q20" value="2"> Souvent</label>
+            </div>
+          </div>
+
+          <div class="question-group" data-section="3" data-question-id="q21">
+            <p class="question-text">21. Est-ce que tu revis souvent des situations qui t’ont stressé ou dérangé ?</p>
+            <div class="options-group">
+              <label><input type="radio" name="q21" value="0" required> Jamais</label>
+              <label><input type="radio" name="q21" value="1"> Parfois</label>
+              <label><input type="radio" name="q21" value="2"> Souvent</label>
+            </div>
+          </div>
+
+          <p id="error-message-3" class="error-message hidden">Veuillez répondre à toutes les questions de cette section.</p>
+          <button onclick="nextSection()" class="button mt-4">Suivant</button>
+        </div>
+
+        <!-- Section 4: Comportements -->
+        <div id="section-4" class="quiz-section hidden">
+          <div class="section-header">
+            <span class="section-tag tag-green"></span>
+            🟢 Comportements
+          </div>
+
+          <div class="question-group" data-section="4" data-question-id="q22">
+            <p class="question-text">22. Est-ce que tu évites de voir certaines personnes ou de sortir dans certaines situations ?</p>
+            <div class="options-group">
+              <label><input type="radio" name="q22" value="0" required> Jamais</label>
+              <label><input type="radio" name="q22" value="1"> Parfois</label>
+              <label><input type="radio" name="q22" value="2"> Souvent</label>
+            </div>
+          </div>
+
+          <div class="question-group" data-section="4" data-question-id="q23">
+            <p class="question-text">23. As-tu tendance à remettre les choses à plus tard, même si tu sais que tu dois les faire ?</p>
+            <div class="options-group">
+              <label><input type="radio" name="q23" value="0" required> Jamais</label>
+              <label><input type="radio" name="q23" value="1"> Parfois</label>
+              <label><input type="radio" name="q23" value="2"> Souvent</label>
+            </div>
+          </div>
+
+          <div class="question-group" data-section="4" data-question-id="q24">
+            <p class="question-text">24. Est-ce que tu utilises l’alcool, les cigarettes ou autre pour te sentir mieux ?</p>
+            <div class="options-group">
+              <label><input type="radio" name="q24" value="0" required> Jamais</label>
+              <label><input type="radio" name="q24" value="1"> Parfois</label>
+              <label><input type="radio" name="q24" value="2"> Souvent</label>
+            </div>
+          </div>
+
+          <div class="question-group" data-section="4" data-question-id="q25">
+            <p class="question-text">25. As-tu développé des petits gestes nerveux (ongles, jambes qui bougent, etc.) quand tu es stressé(e) ?</p>
+            <div class="options-group">
+              <label><input type="radio" name="q25" value="0" required> Jamais</label>
+              <label><input type="radio" name="q25" value="1"> Parfois</label>
+              <label><input type="radio" name="q25" value="2"> Souvent</label>
+            </div>
+          </div>
+
+          <div class="question-group" data-section="4" data-question-id="q26">
+            <p class="question-text">26. As-tu l’impression de t’énerver facilement ou d’être dur(e) avec les autres sans le vouloir ?</p>
+            <div class="options-group">
+              <label><input type="radio" name="q26" value="0" required> Jamais</label>
+              <label><input type="radio" name="q26" value="1"> Parfois</label>
+              <label><input type="radio" name="q26" value="2"> Souvent</label>
+            </div>
+          </div>
+
+          <div class="question-group" data-section="4" data-question-id="q27">
+            <p class="question-text">27. Est-ce que tu as arrêté des activités que tu aimais avant ?</p>
+            <div class="options-group">
+              <label><input type="radio" name="q27" value="0" required> Jamais</label>
+              <label><input type="radio" name="q27" value="1"> Parfois</label>
+              <label><input type="radio" name="q27" value="2"> Souvent</label>
+            </div>
+          </div>
+
+          <div class="question-group" data-section="4" data-question-id="q28">
+            <p class="question-text">28. Te jettes-tu à fond dans le travail ou les activités pour éviter de penser à autre chose ?</p>
+            <div class="options-group">
+              <label><input type="radio" name="q28" value="0" required> Jamais</label>
+              <label><input type="radio" name="q28" value="1"> Parfois</label>
+              <label><input type="radio" name="q28" value="2"> Souvent</label>
+            </div>
+          </div>
+
+          <div class="question-group" data-section="4" data-question-id="q29">
+            <p class="question-text">29. As-tu du mal à rester tranquille, à te poser ou à te détendre ?</p>
+            <div class="options-group">
+              <label><input type="radio" name="q29" value="0" required> Jamais</label>
+              <label><input type="radio" name="q29" value="1"> Parfois</label>
+              <label><input type="radio" name="q29" value="2"> Souvent</label>
+            </div>
+          </div>
+
+          <p id="error-message-4" class="error-message hidden">Veuillez répondre à toutes les questions de cette section.</p>
+          <button onclick="nextSection()" class="button mt-4">Suivant</button>
+        </div>
+
+        <!-- Section 5: Pensées amplificatrices -->
+        <div id="section-5" class="quiz-section hidden">
+          <div class="section-header">
+            <span class="section-tag tag-ink"></span>
+            ⚫ Pensées amplificatrices
+          </div>
+
+          <div class="question-group" data-section="5" data-question-id="q30">
+            <p class="question-text">30. Penses-tu souvent au pire scénario possible, même si ce n’est pas réaliste ?</p>
+            <div class="options-group">
+              <label><input type="radio" name="q30" value="0" required> Jamais</label>
+              <label><input type="radio" name="q30" value="1"> Parfois</label>
+              <label><input type="radio" name="q30" value="2"> Souvent</label>
+            </div>
+          </div>
+
+          <div class="question-group" data-section="5" data-question-id="q31">
+            <p class="question-text">31. Est-ce que tu ressens le besoin de tout contrôler pour éviter que ça parte en vrille ?</p>
+            <div class="options-group">
+              <label><input type="radio" name="q31" value="0" required> Jamais</label>
+              <label><input type="radio" name="q31" value="1"> Parfois</label>
+              <label><input type="radio" name="q31" value="2"> Souvent</label>
+            </div>
+          </div>
+
+          <div class="question-group" data-section="5" data-question-id="q32">
+            <p class="question-text">32. Est-ce que l’imprévu ou un changement de plan te met facilement en stress ?</p>
+            <div class="options-group">
+              <label><input type="radio" name="q32" value="0" required> Jamais</label>
+              <label><input type="radio" name="q32" value="1"> Parfois</label>
+              <label><input type="radio" name="q32" value="2"> Souvent</label>
+            </div>
+          </div>
+
+          <div class="question-group" data-section="5" data-question-id="q33">
+            <p class="question-text">33. Te dis-tu que si tu rates quelque chose, c’est un échec total ?</p>
+            <div class="options-group">
+              <label><input type="radio" name="q33" value="0" required> Jamais</label>
+              <label><input type="radio" name="q33" value="1"> Parfois</label>
+              <label><input type="radio" name="q33" value="2"> Souvent</label>
+            </div>
+          </div>
+
+          <div class="question-group" data-section="5" data-question-id="q34">
+            <p class="question-text">34. Est-ce que tu te critiques souvent ou te trouves pas assez bien ?</p>
+            <div class="options-group">
+              <label><input type="radio" name="q34" value="0" required> Jamais</label>
+              <label><input type="radio" name="q34" value="1"> Parfois</label>
+              <label><input type="radio" name="q34" value="2"> Souvent</label>
+            </div>
+          </div>
+
+          <div class="question-group" data-section="5" data-question-id="q35">
+            <p class="question-text">35. As-tu l’impression que les autres sont meilleurs que toi ?</p>
+            <div class="options-group">
+              <label><input type="radio" name="q35" value="0" required> Jamais</label>
+              <label><input type="radio" name="q35" value="1"> Parfois</label>
+              <label><input type="radio" name="q35" value="2"> Souvent</label>
+            </div>
+          </div>
+
+          <div class="question-group" data-section="5" data-question-id="q36">
+            <p class="question-text">36. Te dis-tu parfois que tu ne mérites pas de réussir ou d’être heureux(se) ?</p>
+            <div class="options-group">
+              <label><input type="radio" name="q36" value="0" required> Jamais</label>
+              <label><input type="radio" name="q36" value="1"> Parfois</label>
+              <label><input type="radio" name="q36" value="2"> Souvent</label>
+            </div>
+          </div>
+
+          <div class="question-group" data-section="5" data-question-id="q37">
+            <p class="question-text">37. As-tu l’impression que tout est de ta faute quand quelque chose va mal ?</p>
+            <div class="options-group">
+              <label><input type="radio" name="q37" value="0" required> Jamais</label>
+              <label><input type="radio" name="q37" value="1"> Parfois</label>
+              <label><input type="radio" name="q37" value="2"> Souvent</label>
+            </div>
+          </div>
+
+          <div class="question-group" data-section="5" data-question-id="q38">
+            <p class="question-text">38. Est-ce que tu cours toujours après le temps, comme si tu n’en avais jamais assez ?</p>
+            <div class="options-group">
+              <label><input type="radio" name="q38" value="0" required> Jamais</label>
+              <label><input type="radio" name="q38" value="1"> Parfois</label>
+              <label><input type="radio" name="q38" value="2"> Souvent</label>
+            </div>
+          </div>
+
+          <div class="question-group" data-section="5" data-question-id="q39">
+            <p class="question-text">39. As-tu l’impression d’être tout le temps à la bourre ou en retard dans ta vie ?</p>
+            <div class="options-group">
+              <label><input type="radio" name="q39" value="0" required> Jamais</label>
+              <label><input type="radio" name="q39" value="1"> Parfois</label>
+              <label><input type="radio" name="q39" value="2"> Souvent</label>
+            </div>
+          </div>
+
+          <p id="error-message-5" class="error-message hidden">Veuillez répondre à toutes les questions de cette section.</p>
+          <button onclick="calculateScoreAndShowResult()" class="button mt-4">Voir mon profil</button>
+        </div>
+      </div>
+
+      <!-- Result Section (initially hidden) -->
+      <div id="result-section" class="quiz-section hidden">
+        <h2 id="result-title" class="text-3xl font-extrabold text-center mb-2"></h2>
+        <p id="result-message" class="text-base text-center mb-4" style="color:var(--muted);"></p>
+
+        <div class="result-box">
+          <p class="text-lg font-extrabold mb-1">
+            Ton score total est de : <span id="final-score" style="color:var(--mint-dark);"></span>
+          </p>
+          <p class="text-sm" style="color:var(--muted);">
+            Un score plus élevé indique un niveau de stress potentiellement plus important.
+          </p>
+        </div>
+
+        <button onclick="resetQuiz()" class="button secondary mt-4">Refaire le quiz</button>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // Variables pour gérer l'état du quiz
+    let currentSection = 0; // 0 for intro, 1-5 for quiz sections
+    const totalSections = 5;
+    const scores = {}; // Stocke les scores de chaque question
+
+    // Fonction pour afficher une section spécifique et masquer les autres
+    function showSection(sectionIndex) {
+      // Masque toutes les sections du quiz
+      document.querySelectorAll('.quiz-section').forEach(section => {
+        section.classList.add('hidden');
+      });
+
+      // Affiche la section demandée
+      if (sectionIndex === 0) {
+        document.getElementById('intro-section').classList.remove('hidden');
+        document.getElementById('quiz-sections').classList.add('hidden');
+        document.getElementById('result-section').classList.add('hidden');
+      } else if (sectionIndex > 0 && sectionIndex <= totalSections) {
+        document.getElementById('intro-section').classList.add('hidden');
+        document.getElementById('quiz-sections').classList.remove('hidden');
+        document.getElementById(`section-${sectionIndex}`).classList.remove('hidden');
+        // Masque tous les messages d'erreur
+        document.querySelectorAll('.error-message').forEach(msg => msg.classList.add('hidden'));
+      } else if (sectionIndex === totalSections + 1) {
+        document.getElementById('quiz-sections').classList.add('hidden');
+        document.getElementById('result-section').classList.remove('hidden');
+      }
+    }
+
+    // Fonction pour démarrer le quiz (depuis la page d'introduction)
+    document.getElementById('start-quiz-button').addEventListener('click', () => {
+      currentSection = 1;
+      showSection(currentSection);
+    });
+
+    // Fonction pour valider la section actuelle avant de passer à la suivante
+    function checkCurrentSection() {
+      const currentSectionElement = document.getElementById(`section-${currentSection}`);
+      const questionsInCurrentSection = currentSectionElement.querySelectorAll('.question-group');
+      let allAnswered = true;
+
+      questionsInCurrentSection.forEach(qGroup => {
+        const questionId = qGroup.dataset.questionId;
+        const selectedOption = document.querySelector(`input[name="${questionId}"]:checked`);
+        if (!selectedOption) {
+          allAnswered = false;
+        } else {
+          scores[questionId] = parseInt(selectedOption.value);
+        }
+      });
+
+      const errorMessageElement = document.getElementById(`error-message-${currentSection}`);
+      if (!allAnswered) {
+        errorMessageElement.classList.remove('hidden');
+        return false;
+      } else {
+        errorMessageElement.classList.add('hidden');
+        return true;
+      }
+    }
+
+    // Fonction pour passer à la section suivante
+    function nextSection() {
+      if (checkCurrentSection()) {
+        currentSection++;
+        if (currentSection <= totalSections) {
+          showSection(currentSection);
+        }
+      }
+    }
+
+    // Fonction pour calculer le score total et afficher le résultat
+    function calculateScoreAndShowResult() {
+      if (checkCurrentSection()) {
+        let totalScore = 0;
+        for (const questionId in scores) {
+          totalScore += scores[questionId];
+        }
+
+        const resultTitleElement = document.getElementById('result-title');
+        const resultMessageElement = document.getElementById('result-message');
+        const finalScoreElement = document.getElementById('final-score');
+
+        finalScoreElement.textContent = totalScore;
+
+        // reset classes (Tailwind ones used in your original logic)
+        resultTitleElement.classList.remove('text-red-600','text-yellow-600','text-green-600');
+
+        if (totalScore <= 15) {
+          resultTitleElement.textContent = '🧘‍♂️ ZEN MASTER';
+          resultTitleElement.classList.add('text-green-600');
+          resultMessageElement.textContent = 'Tu gères plutôt bien ton stress ! Continue à prendre soin de toi.';
+        } else if (totalScore >= 16 && totalScore <= 35) {
+          resultTitleElement.textContent = '⚠️ UNDER PRESSURE';
+          resultTitleElement.classList.add('text-yellow-600');
+          resultMessageElement.textContent = 'Ton stress est présent. Explore des techniques de relaxation.';
+        } else {
+          resultTitleElement.textContent = '🚨 ON ALERT';
+          resultTitleElement.classList.add('text-red-600');
+          resultMessageElement.textContent = 'Ton niveau de stress est élevé. Pense à demander de l’aide.';
+        }
+
+        currentSection = totalSections + 1;
+        showSection(currentSection);
+      }
+    }
+
+    // Fonction pour réinitialiser le quiz
+    function resetQuiz() {
+      currentSection = 0;
+      showSection(currentSection);
+      for (const key in scores) delete scores[key];
+      document.querySelectorAll('input[type="radio"]').forEach(radio => {
+        radio.checked = false;
+      });
+    }
+
+    // Affiche la section d'introduction au chargement de la page
+    document.addEventListener('DOMContentLoaded', () => {
+      showSection(currentSection);
+    });
+  </script>
+</body>
+</html>
