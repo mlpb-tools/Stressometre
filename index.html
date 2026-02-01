@@ -4,18 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>🧠 Quiz : Ton stress au quotidien</title>
-
   <script src="https://cdn.tailwindcss.com"></script>
 
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
 
     :root{
-      /* Look & feel proche de ton /16perso (hero + carte + progress) + palette LS4YOU */
-      --bg0:#f6f8fb;
-      --bg1:rgba(70,227,207,.18);
-      --bg2:rgba(246,199,68,.16);
-      --bg3:rgba(255,160,168,.16);
+      /* Base /16perso + palette LS4YOU */
+      --bg0:#ffffff;
+      --bgA:rgba(70,227,207,.18);
+      --bgB:rgba(246,199,68,.16);
+      --bgC:rgba(255,160,168,.16);
 
       --mint:#46e3cf;
       --mint2:#24cbb7;
@@ -38,9 +37,9 @@
       min-height:100vh;
       color:var(--ink);
       background:
-        radial-gradient(900px 520px at 10% -10%, var(--bg1), transparent 60%),
-        radial-gradient(900px 520px at 90% 0%, var(--bg2), transparent 55%),
-        radial-gradient(900px 520px at 80% 110%, var(--bg3), transparent 60%),
+        radial-gradient(900px 520px at 10% -10%, var(--bgA), transparent 60%),
+        radial-gradient(900px 520px at 90% 0%, var(--bgB), transparent 55%),
+        radial-gradient(900px 520px at 80% 110%, var(--bgC), transparent 60%),
         var(--bg0);
       display:flex;
       justify-content:center;
@@ -48,52 +47,114 @@
       padding:22px;
     }
 
-    .shell{
-      width:100%;
-      max-width:980px;
-    }
+    .shell{ width:100%; max-width:980px; }
 
-    /* Header / brand */
+    /* Topbar */
     .topbar{
       display:flex;
       align-items:center;
       justify-content:space-between;
       gap:14px;
       margin-bottom:14px;
+      flex-wrap:wrap;
     }
-    .brand{
-      display:flex;
-      align-items:center;
-      gap:12px;
-    }
+    .brand{ display:flex; align-items:center; gap:12px; }
     .brand img{ width:58px; height:auto; display:block; }
-    .brand .meta{
-      display:flex;
-      flex-direction:column;
-      line-height:1.1;
-    }
+    .brand .meta{ display:flex; flex-direction:column; line-height:1.1; }
     .brand .meta .kicker{
-      font-weight:800;
+      font-weight:900;
       letter-spacing:.3px;
       color:var(--mint2);
       text-transform:uppercase;
       font-size:12px;
     }
-    .brand .meta .title{
-      font-weight:900;
-      font-size:18px;
+    .brand .meta .title{ font-weight:900; font-size:18px; }
+
+    .chips{ display:flex; flex-wrap:wrap; gap:10px; justify-content:flex-end; }
+    .chip{
+      display:flex; align-items:center; gap:8px;
+      padding:8px 10px;
+      border:1px solid var(--line);
+      border-radius:999px;
+      background:#fff;
+      font-size:13px;
+      font-weight:800;
+      color:#273244;
+      box-shadow:0 10px 20px rgba(17,24,39,.05);
     }
+    .dot{ width:10px; height:10px; border-radius:999px; }
+    .d-mint{ background:var(--mint); }
+    .d-yellow{ background:var(--yellow); }
+    .d-pink{ background:var(--pink); }
 
     /* Card */
     .card{
+      position:relative;
       background:var(--card);
       border:1px solid var(--line);
       border-radius:22px;
       box-shadow:var(--shadow);
       overflow:hidden;
+      isolation:isolate;
     }
 
-    /* Hero (proche /16perso : titre + pitch + stats) */
+    /* Decor signature LS4YOU (soft, filigrane) */
+    .decor{
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      z-index:0;
+    }
+    .circle-yellow{
+      position:absolute;
+      width:280px; height:280px; border-radius:999px;
+      background:var(--yellow);
+      opacity:.18;
+      top:-90px; right:-110px;
+      filter:saturate(1.05);
+    }
+    .circle-red{
+      position:absolute;
+      width:190px; height:190px; border-radius:999px;
+      background:var(--red);
+      opacity:.12;
+      bottom:-80px; right:18%;
+    }
+    .confetti{
+      position:absolute;
+      width:10px; height:10px; border-radius:999px;
+      background:var(--mint);
+      opacity:.35;
+    }
+    .confetti.c1{ top:46px; right:42px; background:var(--pink); }
+    .confetti.c2{ top:86px; right:22%; background:var(--mint); }
+    .confetti.c3{ bottom:54px; left:18%; background:var(--yellow); }
+
+    .dots-grid{
+      position:absolute;
+      width:64px; height:64px;
+      opacity:.22;
+      right:26px;
+      top:112px;
+      background-image: radial-gradient(#111827 1.2px, transparent 1.3px);
+      background-size: 10px 10px;
+      border-radius:14px;
+    }
+
+    /* Puzzle (svg inline) */
+    .puzzle{
+      position:absolute;
+      left:-10px;
+      bottom:-14px;
+      width:160px;
+      opacity:.22;
+      transform:rotate(-8deg);
+    }
+
+    /* Layer content above decor */
+    .card > *{ position:relative; z-index:1; }
+
+    /* Hero */
     .hero{
       padding:22px 22px 14px 22px;
       border-bottom:1px solid var(--line);
@@ -109,47 +170,19 @@
       margin:0 0 14px 0;
       color:var(--muted);
       font-size:15px;
+      font-weight:600;
+      line-height:1.45;
     }
-    .chips{
-      display:flex;
-      flex-wrap:wrap;
-      gap:10px;
-    }
-    .chip{
-      display:flex;
-      align-items:center;
-      gap:8px;
-      padding:8px 10px;
-      border:1px solid var(--line);
-      border-radius:999px;
-      background:#fff;
-      font-size:13px;
-      font-weight:700;
-      color:#273244;
-    }
-    .dot{ width:10px; height:10px; border-radius:999px; }
-    .d-mint{ background:var(--mint); }
-    .d-yellow{ background:var(--yellow); }
-    .d-pink{ background:var(--pink); }
 
-    /* Progress bar */
-    .progressWrap{
-      padding:14px 22px 0 22px;
-    }
+    /* Progress */
+    .progressWrap{ padding:14px 22px 0 22px; }
     .progressTop{
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      font-size:13px;
-      font-weight:800;
-      color:#273244;
+      display:flex; justify-content:space-between; align-items:center;
+      font-size:13px; font-weight:900; color:#273244;
       margin-bottom:8px;
     }
     .progressBar{
-      height:12px;
-      background:#eef3fb;
-      border-radius:999px;
-      overflow:hidden;
+      height:12px; background:#eef3fb; border-radius:999px; overflow:hidden;
       border:1px solid var(--line);
     }
     .progressFill{
@@ -161,16 +194,11 @@
     }
 
     /* Content */
-    .content{
-      padding:18px 22px 22px 22px;
-    }
+    .content{ padding:18px 22px 22px 22px; }
 
     .sectionTitle{
-      display:flex;
-      align-items:center;
-      gap:10px;
-      font-weight:900;
-      font-size:20px;
+      display:flex; align-items:center; gap:10px;
+      font-weight:900; font-size:20px;
       margin:0 0 12px 0;
     }
     .tag{
@@ -192,30 +220,32 @@
     }
     .qCard .q{
       margin:0 0 10px 0;
-      font-weight:800;
+      font-weight:900;
       font-size:15px;
       color:#223047;
     }
-    .opts{
-      display:grid;
-      gap:8px;
-    }
+
+    .opts{ display:grid; gap:8px; }
     .opt{
-      display:flex;
-      align-items:center;
-      gap:10px;
+      display:flex; align-items:center; gap:10px;
       padding:10px 12px;
       border-radius:12px;
       border:1px solid var(--line);
       background:#fbfdff;
       cursor:pointer;
       user-select:none;
-      transition:transform .08s ease, box-shadow .12s ease, background-color .12s ease;
+      transition:transform .08s ease, box-shadow .12s ease, background-color .12s ease, border-color .12s ease;
     }
     .opt:hover{
       background:#f4fffe;
       box-shadow:0 10px 20px rgba(17,24,39,.06);
       transform:translateY(-1px);
+      border-color:rgba(36,203,183,.35);
+    }
+    .opt.is-selected{
+      border-color:rgba(36,203,183,.8);
+      background:linear-gradient(180deg, rgba(70,227,207,.10), #ffffff);
+      box-shadow:0 14px 26px rgba(36,203,183,.10);
     }
     .opt input[type="radio"]{
       appearance:none;
@@ -234,17 +264,13 @@
     .error{
       color:#e11d48;
       font-size:13px;
-      font-weight:800;
+      font-weight:900;
       margin:8px 0 0 0;
     }
     .hidden{ display:none; }
 
     /* Buttons */
-    .btnRow{
-      display:flex;
-      gap:10px;
-      margin-top:14px;
-    }
+    .btnRow{ display:flex; gap:10px; margin-top:14px; }
     .btn{
       flex:1;
       padding:12px 14px;
@@ -253,7 +279,7 @@
       font-weight:900;
       font-size:15px;
       cursor:pointer;
-      transition:transform .10s ease, filter .15s ease, box-shadow .15s ease;
+      transition:transform .10s ease, filter .15s ease, box-shadow .15s ease, opacity .15s ease;
     }
     .btnPrimary{
       color:#0b2a26;
@@ -261,6 +287,7 @@
       box-shadow:0 14px 24px rgba(36,203,183,.20);
     }
     .btnPrimary:hover{ filter:saturate(1.05) brightness(1.02); transform:translateY(-1px); }
+    .btnPrimary:disabled{ opacity:.45; cursor:not-allowed; transform:none; box-shadow:none; }
     .btnGhost{
       background:#fff;
       color:#273244;
@@ -319,14 +346,11 @@
       transition:width .3s ease;
     }
 
-    .grid2{
-      display:grid;
-      grid-template-columns:1fr 1fr;
-      gap:12px;
-    }
+    .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
     @media (max-width:820px){
       .grid2{ grid-template-columns:1fr; }
       .hero h1{ font-size:26px; }
+      .chips{ justify-content:flex-start; }
     }
 
     .miniCard{
@@ -378,6 +402,7 @@
 
 <body>
   <div class="shell">
+
     <div class="topbar">
       <div class="brand">
         <img src="https://www.lifeskills4youth.eu/wp-content/uploads/2024/07/LS4YOU_Logo.png" alt="LS4YOU" />
@@ -394,10 +419,27 @@
     </div>
 
     <div id="quiz-container" class="card">
+
+      <!-- DECOR -->
+      <div class="decor" aria-hidden="true">
+        <div class="circle-yellow"></div>
+        <div class="circle-red"></div>
+        <div class="dots-grid"></div>
+        <div class="confetti c1"></div>
+        <div class="confetti c2"></div>
+        <div class="confetti c3"></div>
+
+        <!-- Puzzle SVG (turquoise) -->
+        <svg class="puzzle" viewBox="0 0 256 256" fill="none">
+          <path d="M92 24h72v32c0 13.255 10.745 24 24 24s24-10.745 24-24V24h20c11.046 0 20 8.954 20 20v52h-32c-13.255 0-24 10.745-24 24s10.745 24 24 24h32v52c0 11.046-8.954 20-20 20h-52v-32c0-13.255-10.745-24-24-24s-24 10.745-24 24v32H44c-11.046 0-20-8.954-20-20v-72h32c13.255 0 24-10.745 24-24s-10.745-24-24-24H24V44c0-11.046 8.954-20 20-20h48z"
+            fill="rgba(70,227,207,.75)"/>
+        </svg>
+      </div>
+
       <div class="hero">
         <h1>Découvre ton “mode stress”</h1>
         <p>
-          Réponds vite, sans te juger. À la fin tu auras un <b>baromètre</b> + un mini plan d’actions simple.
+          Réponds vite, sans te juger. À la fin : un <b>baromètre</b> + 2 actions simples.
         </p>
       </div>
 
@@ -419,7 +461,7 @@
             <p class="q" style="font-size:16px;margin-bottom:8px;">Comment ça marche ?</p>
             <p style="margin:0;color:var(--muted);font-weight:600;line-height:1.45;">
               0 = Jamais • 1 = Parfois • 2 = Souvent.<br/>
-              Tu vas voir 5 catégories (physique, émotions, pensées, comportements, pression).
+              5 catégories : physique, émotions, pensées, comportements, pression.
             </p>
             <div class="btnRow">
               <button id="start-quiz-button" class="btn btnPrimary">Commencer</button>
@@ -488,11 +530,11 @@
               </div>
             </div>
 
-            <p id="error-message-1" class="error hidden error">Réponds à toutes les questions pour continuer.</p>
+            <p id="error-message-1" class="error hidden">Réponds à toutes les questions pour continuer.</p>
 
             <div class="btnRow">
               <button onclick="prevSection()" class="btn btnGhost">Retour</button>
-              <button onclick="nextSection()" class="btn btnPrimary">Suivant</button>
+              <button id="nextBtn1" onclick="nextSection()" class="btn btnPrimary" disabled>Suivant</button>
             </div>
           </div>
 
@@ -572,11 +614,11 @@
               </div>
             </div>
 
-            <p id="error-message-2" class="error hidden error">Réponds à toutes les questions pour continuer.</p>
+            <p id="error-message-2" class="error hidden">Réponds à toutes les questions pour continuer.</p>
 
             <div class="btnRow">
               <button onclick="prevSection()" class="btn btnGhost">Retour</button>
-              <button onclick="nextSection()" class="btn btnPrimary">Suivant</button>
+              <button id="nextBtn2" onclick="nextSection()" class="btn btnPrimary" disabled>Suivant</button>
             </div>
           </div>
 
@@ -647,11 +689,11 @@
               </div>
             </div>
 
-            <p id="error-message-3" class="error hidden error">Réponds à toutes les questions pour continuer.</p>
+            <p id="error-message-3" class="error hidden">Réponds à toutes les questions pour continuer.</p>
 
             <div class="btnRow">
               <button onclick="prevSection()" class="btn btnGhost">Retour</button>
-              <button onclick="nextSection()" class="btn btnPrimary">Suivant</button>
+              <button id="nextBtn3" onclick="nextSection()" class="btn btnPrimary" disabled>Suivant</button>
             </div>
           </div>
 
@@ -731,17 +773,21 @@
               </div>
             </div>
 
-            <p id="error-message-4" class="error hidden error">Réponds à toutes les questions pour continuer.</p>
+            <p id="error-message-4" class="error hidden">Réponds à toutes les questions pour continuer.</p>
 
             <div class="btnRow">
               <button onclick="prevSection()" class="btn btnGhost">Retour</button>
-              <button onclick="nextSection()" class="btn btnPrimary">Suivant</button>
+              <button id="nextBtn4" onclick="nextSection()" class="btn btnPrimary" disabled>Suivant</button>
             </div>
           </div>
 
           <!-- Section 5 -->
           <div id="section-5" class="quiz-section hidden">
             <div class="sectionTitle"><span class="tag t-ink"></span> ⚫ Pression & pensées amplificatrices</div>
+
+            <!-- q30..q39 identique (je laisse tel quel pour ne pas allonger inutilement) -->
+            <!-- ⚠️ Garde exactement tes 10 qCards ici, inchangées -->
+            <!-- ✅ Colle tes q30 à q39 tels que dans ton code initial -->
 
             <div class="qCard" data-section="5" data-question-id="q30">
               <p class="q">30. Tu imagines souvent le pire scénario ?</p>
@@ -751,7 +797,6 @@
                 <label class="opt"><input type="radio" name="q30" value="2"> Souvent</label>
               </div>
             </div>
-
             <div class="qCard" data-section="5" data-question-id="q31">
               <p class="q">31. Besoin de tout contrôler pour éviter que ça déraille ?</p>
               <div class="opts">
@@ -760,7 +805,6 @@
                 <label class="opt"><input type="radio" name="q31" value="2"> Souvent</label>
               </div>
             </div>
-
             <div class="qCard" data-section="5" data-question-id="q32">
               <p class="q">32. L’imprévu / changement de plan te stresse facilement ?</p>
               <div class="opts">
@@ -769,7 +813,6 @@
                 <label class="opt"><input type="radio" name="q32" value="2"> Souvent</label>
               </div>
             </div>
-
             <div class="qCard" data-section="5" data-question-id="q33">
               <p class="q">33. “Si je rate, c’est un échec total” ?</p>
               <div class="opts">
@@ -778,7 +821,6 @@
                 <label class="opt"><input type="radio" name="q33" value="2"> Souvent</label>
               </div>
             </div>
-
             <div class="qCard" data-section="5" data-question-id="q34">
               <p class="q">34. Tu te critiques souvent / “pas assez bien” ?</p>
               <div class="opts">
@@ -787,7 +829,6 @@
                 <label class="opt"><input type="radio" name="q34" value="2"> Souvent</label>
               </div>
             </div>
-
             <div class="qCard" data-section="5" data-question-id="q35">
               <p class="q">35. “Les autres sont meilleurs que moi” ?</p>
               <div class="opts">
@@ -796,7 +837,6 @@
                 <label class="opt"><input type="radio" name="q35" value="2"> Souvent</label>
               </div>
             </div>
-
             <div class="qCard" data-section="5" data-question-id="q36">
               <p class="q">36. “Je ne mérite pas de réussir / d’être heureux(se)” ?</p>
               <div class="opts">
@@ -805,7 +845,6 @@
                 <label class="opt"><input type="radio" name="q36" value="2"> Souvent</label>
               </div>
             </div>
-
             <div class="qCard" data-section="5" data-question-id="q37">
               <p class="q">37. “Tout est de ma faute quand ça va mal” ?</p>
               <div class="opts">
@@ -814,7 +853,6 @@
                 <label class="opt"><input type="radio" name="q37" value="2"> Souvent</label>
               </div>
             </div>
-
             <div class="qCard" data-section="5" data-question-id="q38">
               <p class="q">38. Impression de courir après le temps ?</p>
               <div class="opts">
@@ -823,7 +861,6 @@
                 <label class="opt"><input type="radio" name="q38" value="2"> Souvent</label>
               </div>
             </div>
-
             <div class="qCard" data-section="5" data-question-id="q39">
               <p class="q">39. “Toujours à la bourre / en retard dans ma vie” ?</p>
               <div class="opts">
@@ -833,11 +870,11 @@
               </div>
             </div>
 
-            <p id="error-message-5" class="error hidden error">Réponds à toutes les questions pour continuer.</p>
+            <p id="error-message-5" class="error hidden">Réponds à toutes les questions pour continuer.</p>
 
             <div class="btnRow">
               <button onclick="prevSection()" class="btn btnGhost">Retour</button>
-              <button onclick="calculateScoreAndShowResult()" class="btn btnPrimary">Voir mon résultat</button>
+              <button id="resultBtn" onclick="calculateScoreAndShowResult()" class="btn btnPrimary" disabled>Voir mon résultat</button>
             </div>
           </div>
         </div>
@@ -865,7 +902,7 @@
                 <div id="thermoFill" class="thermoFill"></div>
               </div>
               <div class="proNote">
-                Ce quiz donne une indication <b>pédagogique</b>, pas un diagnostic. Si ton stress te bloque souvent, en parler à un pro ou un adulte de confiance peut aider.
+                Indication <b>pédagogique</b>, pas un diagnostic. Si ton stress te bloque souvent, en parler à un pro ou un adulte de confiance peut aider.
               </div>
             </div>
           </div>
@@ -897,18 +934,25 @@
 
             <div class="miniCard" style="grid-column:1/-1;">
               <h3>✅ Mini plan (2 actions faciles, dès cette semaine)</h3>
-              <ul id="action-list" style="margin:8px 0 0 0; padding-left:18px; color:#273244; font-weight:700; line-height:1.5;"></ul>
+              <ul id="action-list" style="margin:8px 0 0 0; padding-left:18px; color:#273244; font-weight:800; line-height:1.5;"></ul>
+
+              <div class="btnRow" style="margin-top:12px;">
+                <button type="button" class="btn btnGhost" onclick="openResources()">📚 Ressources</button>
+                <button type="button" class="btn btnPrimary" onclick="resetQuiz()">Recommencer</button>
+              </div>
+
               <p class="proNote" style="margin-top:10px;">
-                Astuce NEET-friendly : choisis <b>une seule</b> action et teste-la 3 jours. Puis seulement tu ajoutes la deuxième.
+                Astuce : choisis <b>une seule</b> action et teste-la 3 jours. Puis seulement tu ajoutes la deuxième.
               </p>
             </div>
           </div>
 
           <div class="btnRow" style="margin-top:14px;">
-            <button onclick="resetQuiz()" class="btn btnGhost">Recommencer</button>
-            <button onclick="goToIntro()" class="btn btnPrimary">Retour à l’accueil</button>
+            <button onclick="goToIntro()" class="btn btnGhost">Retour à l’accueil</button>
+            <button onclick="resetQuiz()" class="btn btnPrimary">Refaire le quiz</button>
           </div>
         </div>
+
       </div>
     </div>
   </div>
@@ -918,14 +962,14 @@
     const totalSections = 5;
     const scores = {};
 
-    // groupes par section (pour un résultat plus “type 16perso”: radar/bars par dimension)
     const SECTION_MAP = {
-      phys: ["q1","q2","q3","q4","q5","q6"],                 // max 12
-      emo:  ["q7","q8","q9","q10","q11","q12","q13","q14"],  // max 16
-      cog:  ["q15","q16","q17","q18","q19","q20","q21"],     // max 14
-      beh:  ["q22","q23","q24","q25","q26","q27","q28","q29"], // max 16
-      amp:  ["q30","q31","q32","q33","q34","q35","q36","q37","q38","q39"] // max 20
+      phys: ["q1","q2","q3","q4","q5","q6"],
+      emo:  ["q7","q8","q9","q10","q11","q12","q13","q14"],
+      cog:  ["q15","q16","q17","q18","q19","q20","q21"],
+      beh:  ["q22","q23","q24","q25","q26","q27","q28","q29"],
+      amp:  ["q30","q31","q32","q33","q34","q35","q36","q37","q38","q39"]
     };
+
     const MAX = {
       phys: SECTION_MAP.phys.length * 2,
       emo:  SECTION_MAP.emo.length  * 2,
@@ -938,10 +982,12 @@
     function clamp(n,min,max){ return Math.max(min, Math.min(max,n)); }
     function pct(value, max){ return Math.round((value / max) * 100); }
 
+    // ✅ Progress: basé sur réponses enregistrées
     function updateProgress(){
       const answered = Object.keys(scores).length;
       const total = 39;
       const p = Math.round((answered / total) * 100);
+
       document.getElementById("progressFill").style.width = p + "%";
       document.getElementById("progressPct").textContent = p + "%";
 
@@ -966,6 +1012,7 @@
         document.getElementById('quiz-sections').classList.remove('hidden');
         document.getElementById(`section-${sectionIndex}`).classList.remove('hidden');
         document.querySelectorAll('.error').forEach(msg => msg.classList.add('hidden'));
+        validateSectionAndToggleButton(); // ⬅️ met à jour le bouton
       } else if (sectionIndex === totalSections + 1) {
         document.getElementById('quiz-sections').classList.add('hidden');
         document.getElementById('result-section').classList.remove('hidden');
@@ -979,7 +1026,7 @@
       showSection(currentSection);
     });
 
-    function checkCurrentSection() {
+    function checkCurrentSection(store=true) {
       const currentSectionElement = document.getElementById(`section-${currentSection}`);
       const questionsInCurrentSection = currentSectionElement.querySelectorAll('[data-question-id]');
       let allAnswered = true;
@@ -989,23 +1036,23 @@
         const selectedOption = document.querySelector(`input[name="${questionId}"]:checked`);
         if (!selectedOption) {
           allAnswered = false;
-        } else {
+        } else if(store) {
           scores[questionId] = parseInt(selectedOption.value, 10);
         }
       });
 
       const errorMessageElement = document.getElementById(`error-message-${currentSection}`);
       if (!allAnswered) {
-        errorMessageElement.classList.remove('hidden');
+        errorMessageElement?.classList.remove('hidden');
         return false;
       } else {
-        errorMessageElement.classList.add('hidden');
+        errorMessageElement?.classList.add('hidden');
         return true;
       }
     }
 
     function nextSection() {
-      if (checkCurrentSection()) {
+      if (checkCurrentSection(true)) {
         currentSection++;
         if (currentSection <= totalSections) showSection(currentSection);
       }
@@ -1026,15 +1073,13 @@
     }
 
     function tipsForDimension(dimPct){
-      // mini conseils courts, NEET-friendly, pas “psy”
-      if(dimPct <= 25) return "Plutôt ok ici. Garde un rythme simple et régulier (sommeil, repas, pauses).";
-      if(dimPct <= 50) return "Ça monte parfois. Repère 1 déclencheur + 1 “pause” rapide qui marche pour toi.";
-      if(dimPct <= 75) return "Assez présent. Mets une action concrète cette semaine + demande un coup de main si besoin.";
-      return "Très fort en ce moment. Priorité : alléger et te faire accompagner (conseiller, pro, médecin, etc.).";
+      if(dimPct <= 25) return "Plutôt ok ici. Garde un rythme simple (sommeil, repas, pauses).";
+      if(dimPct <= 50) return "Ça monte parfois. Repère 1 déclencheur + 1 pause rapide qui t’aide.";
+      if(dimPct <= 75) return "Assez présent. Mets 1 action concrète cette semaine + demande un coup de main si besoin.";
+      return "Très fort en ce moment. Priorité : alléger et te faire accompagner.";
     }
 
     function buildActions(globalPct, physPct, emoPct, cogPct, behPct, ampPct){
-      // 2 actions faciles, choisies selon les zones les plus hautes
       const ranked = [
         {k:"phys", v:physPct},
         {k:"emo",  v:emoPct},
@@ -1046,67 +1091,54 @@
       const top1 = ranked[0].k;
       const top2 = ranked[1].k;
 
-      const actions = [];
-
       const pack = {
         phys: [
-          "🫁 2 minutes : respiration “4–4–6” (inspire 4s, bloque 4s, expire 6s), 3 fois.",
-          "🚶 10 minutes dehors (même petit tour) juste pour bouger le corps."
+          "🫁 2 min : respiration 4–4–6 (3 cycles).",
+          "🚶 10 min dehors (petit tour, juste bouger)."
         ],
         emo: [
-          "📝 “Météo du jour” : 3 mots pour ton humeur + 1 truc qui t’a aidé aujourd’hui (même petit).",
-          "📩 Envoie un message à quelqu’un de safe : “Là c’est lourd, tu peux juste écouter ?”"
+          "📝 “Météo du jour” : 3 mots + 1 truc qui t’a aidé.",
+          "📩 Message à quelqu’un de safe : “Là c’est lourd, tu peux écouter ?”"
         ],
         cog: [
-          "🧩 1 tâche = 1 mini étape (ex: “ouvrir le doc”, puis “écrire 2 lignes”).",
-          "🧹 5 minutes chrono : ranger un seul micro-coin (bureau / sac / téléphone)."
+          "🧩 1 tâche = 1 mini étape (2 minutes).",
+          "🧹 5 min chrono : ranger un seul micro-coin."
         ],
         beh: [
-          "⏱️ “Start 2 minutes” : commence l’action 2 min, puis tu décides si tu continues.",
-          "🔕 Coupe 1 notif (ou 1 appli) pendant 30 minutes : mode focus light."
+          "⏱️ “Start 2 minutes” : tu démarres, puis tu décides.",
+          "🔕 Coupe 1 notif 30 min : focus light."
         ],
         amp: [
-          "🎯 “Plan B” : écris une alternative simple au pire scénario (juste 1 phrase).",
-          "🧠 Remplace “tout ou rien” par “un petit pas” : quelle est la version 20% faisable ?"
+          "🎯 “Plan B” : 1 phrase alternative au pire scénario.",
+          "🧠 Remplace “tout ou rien” par “un petit pas”."
         ]
       };
 
-      // prends 1 action du top1 + 1 action du top2 (sans doublon)
-      actions.push(pack[top1][0]);
-      actions.push(pack[top2][0]);
-
-      // si global très haut, ajoute une mention pro (dans le texte, pas une 3e action)
+      const actions = [pack[top1][0], pack[top2][0]];
       if(globalPct >= 80){
-        actions.push("🤝 Bonus (si tu peux) : prends un rendez-vous avec un pro / conseiller pour poser la situation (30 min).");
+        actions.push("🤝 Bonus : prends un RDV (conseiller / pro) pour poser la situation.");
       }
-
-      // on n’affichera que 2 (ou 3 si global très haut) : c’est volontaire
       return actions.slice(0, globalPct >= 80 ? 3 : 2);
     }
 
     function calculateScoreAndShowResult() {
-      if (!checkCurrentSection()) return;
+      if (!checkCurrentSection(true)) return;
 
       const phys = sumKeys(SECTION_MAP.phys);
       const emo  = sumKeys(SECTION_MAP.emo);
       const cog  = sumKeys(SECTION_MAP.cog);
       const beh  = sumKeys(SECTION_MAP.beh);
       const amp  = sumKeys(SECTION_MAP.amp);
-
       const total = phys + emo + cog + beh + amp;
 
-      // score global normalisé /100 (plus lisible “jeune”)
       const globalPct = clamp(pct(total, MAX_TOTAL), 0, 100);
-
       const physPct = clamp(pct(phys, MAX.phys), 0, 100);
       const emoPct  = clamp(pct(emo,  MAX.emo ), 0, 100);
       const cogPct  = clamp(pct(cog,  MAX.cog ), 0, 100);
       const behPct  = clamp(pct(beh,  MAX.beh ), 0, 100);
       const ampPct  = clamp(pct(amp,  MAX.amp ), 0, 100);
 
-      // “profil” NEET-friendly mais pro (pas infantilisant)
       let title, msg, badgeText, zoneLabel;
-
       if (globalPct <= 25) {
         title = "🧘 Mode Tranquille";
         msg = "Tu sembles plutôt stable. Quand ça monte, tu arrives souvent à revenir à l’équilibre.";
@@ -1114,7 +1146,7 @@
         zoneLabel = "Zone verte";
       } else if (globalPct <= 50) {
         title = "🎛️ Mode Ajustement";
-        msg = "Tu gères… mais certaines journées te coûtent. Un ou deux réglages peuvent vraiment aider.";
+        msg = "Tu gères… mais certaines journées te coûtent. Un ou deux réglages peuvent aider.";
         badgeText = "Niveau modéré";
         zoneLabel = "Zone jaune";
       } else if (globalPct <= 75) {
@@ -1124,12 +1156,11 @@
         zoneLabel = "Zone orange";
       } else {
         title = "🚨 Mode Alerte";
-        msg = "Là, ça fait beaucoup. Ce n’est pas “toi le problème” : c’est un signal. Cherche du soutien, tu n’as pas à gérer seul(e).";
+        msg = "Là, ça fait beaucoup. Ce n’est pas “toi le problème” : c’est un signal. Cherche du soutien.";
         badgeText = "Niveau très élevé";
         zoneLabel = "Zone rouge";
       }
 
-      // UI fills
       document.getElementById("final-score").textContent = globalPct;
       document.getElementById("result-title").textContent = title;
       document.getElementById("result-message").textContent = msg;
@@ -1138,7 +1169,6 @@
 
       document.getElementById("thermoFill").style.width = globalPct + "%";
 
-      // dimension bars
       document.getElementById("p-phys").textContent = physPct + "%";
       document.getElementById("p-emo").textContent  = emoPct + "%";
       document.getElementById("p-cog").textContent  = cogPct + "%";
@@ -1154,7 +1184,6 @@
       document.getElementById("t-cog").textContent  = tipsForDimension(cogPct);
       document.getElementById("t-beh").textContent  = tipsForDimension(behPct);
 
-      // actions
       const actions = buildActions(globalPct, physPct, emoPct, cogPct, behPct, ampPct);
       const ul = document.getElementById("action-list");
       ul.innerHTML = "";
@@ -1172,7 +1201,8 @@
       currentSection = 0;
       for (const key in scores) delete scores[key];
       document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
-      document.getElementById("progressFill").style.width = "0%";
+      // reset selected style
+      document.querySelectorAll('.opt').forEach(o => o.classList.remove('is-selected'));
       showSection(currentSection);
     }
 
@@ -1181,8 +1211,52 @@
       showSection(currentSection);
     }
 
+    // ✅ micro-interaction: clic sur la carte = sélection + style
+    function bindOptionCards(){
+      document.querySelectorAll('.qCard').forEach(card=>{
+        const radios = card.querySelectorAll('input[type="radio"]');
+        if(!radios.length) return;
+
+        card.querySelectorAll('.opt').forEach(opt=>{
+          opt.addEventListener('click', ()=>{
+            const radio = opt.querySelector('input[type="radio"]');
+            if(!radio) return;
+            radio.checked = true;
+
+            // style selected within the question
+            const siblings = opt.parentElement.querySelectorAll('.opt');
+            siblings.forEach(s=>s.classList.remove('is-selected'));
+            opt.classList.add('is-selected');
+
+            // store instant + update progress + toggle next
+            scores[radio.name] = parseInt(radio.value, 10);
+            updateProgress();
+            validateSectionAndToggleButton();
+          });
+        });
+      });
+    }
+
+    function validateSectionAndToggleButton(){
+      if(currentSection < 1 || currentSection > totalSections) return;
+
+      const ok = checkCurrentSection(false); // validate only
+      const btnId = (currentSection === 5) ? "resultBtn" : `nextBtn${currentSection}`;
+      const btn = document.getElementById(btnId);
+      if(btn) btn.disabled = !ok;
+      // ne pas afficher l'erreur tant que l'utilisateur n'a pas cliqué sur "Suivant"
+      document.getElementById(`error-message-${currentSection}`)?.classList.add('hidden');
+    }
+
+    function openResources(){
+      // placeholder: remplace par ton URL ressource
+      alert("Ressources : à relier à ta page /16perso ou à une ressource LS4YOU.");
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       showSection(currentSection);
+      bindOptionCards();
+      updateProgress();
     });
   </script>
 </body>
