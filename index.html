@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LS4YOU - Stressomètre Desktop</title>
+    <title>Le Jeu de l'Énergie - LS4YOU</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -14,381 +14,378 @@
             --ls-turquoise: #46e3cf;
             --ls-dark: #1A1A1A;
         }
-
-        body {
-            font-family: 'Poppins', sans-serif;
-            background-color: #ffffff;
-            color: var(--ls-dark);
-            min-height: 100vh;
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            background: #f8fafc; 
+            color: var(--ls-dark); 
+            min-height: 100vh; 
+            overflow-x: hidden; 
+            display: flex; 
+            flex-direction: column; 
+        }
+        h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; font-weight: 800; }
+        
+        .halo { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.12; z-index: -1; pointer-events: none; }
+        
+        /* Card Stack Styles */
+        .card-container {
+            position: relative;
+            width: 450px;
+            height: 550px;
+            perspective: 1000px;
+        }
+        .swipe-card {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: white;
+            border-radius: 40px;
+            padding: 3rem;
             display: flex;
             flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.08);
+            border: 1px solid #f1f5f9;
+            transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.4s ease;
+            backface-visibility: hidden;
+            cursor: grab;
         }
+        .swipe-card:active { cursor: grabbing; }
 
-        h1, h2, h3, h4, .font-title { font-family: 'Montserrat', sans-serif; }
+        /* Animation des directions */
+        .swipe-left { transform: translate(-150%, 20%) rotate(-30deg) !important; opacity: 0 !important; }
+        .swipe-right { transform: translate(150%, 20%) rotate(30deg) !important; opacity: 0 !important; }
 
-        /* Décorations Signature */
-        .halo-turquoise {
-            position: absolute;
-            width: 600px;
-            height: 600px;
-            background: var(--ls-turquoise);
+        /* Boutons de contrôle */
+        .control-btn {
+            width: 80px;
+            height: 80px;
             border-radius: 50%;
-            top: -200px;
-            left: -100px;
-            filter: blur(100px);
-            opacity: 0.1;
-            z-index: 0;
-        }
-
-        /* Cartes de questions */
-        .q-row {
-            transition: all 0.2s;
-            border-bottom: 1px solid #f1f5f9;
-        }
-        .q-row:hover { background-color: #f8fafc; }
-
-        /* Options de réponse */
-        .opt-btn {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            border: 2px solid #e2e8f0;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: all 0.2s;
-            font-weight: bold;
-            font-size: 14px;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
             background: white;
-            cursor: pointer;
         }
-        .opt-btn.selected[data-val="0"] { background-color: #4ade80; border-color: #4ade80; color: white; }
-        .opt-btn.selected[data-val="1"] { background-color: var(--ls-yellow); border-color: var(--ls-yellow); color: white; }
-        .opt-btn.selected[data-val="2"] { background-color: var(--ls-red); border-color: var(--ls-red); color: white; }
+        .control-btn:hover { transform: scale(1.1); }
+        .btn-no { color: var(--ls-red); border: 2px solid #fee2e2; }
+        .btn-no:hover { background: #fee2e2; }
+        .btn-yes { color: #4ade80; border: 2px solid #f0fdf4; }
+        .btn-yes:hover { background: #f0fdf4; }
 
-        /* Progress Bar */
-        .progress-bar-bg { height: 8px; background: #f1f5f9; border-radius: 4px; overflow: hidden; }
-        .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--ls-turquoise), var(--ls-red)); transition: width 0.4s; }
-
-        /* Layout */
-        .content-container { position: relative; z-index: 10; }
-
-        /* Footer Institutionnel */
-        footer {
-            background-color: #1c1c1c;
-            color: #ffffff;
-            font-size: 11px;
-            padding: 1.5rem 3rem;
-            margin-top: auto;
+        .gauge-circle {
+            transition: stroke-dashoffset 1s ease-out;
         }
+
+        footer { background: #1a1a1a; color: white; padding: 2rem 4rem; font-size: 11px; margin-top: auto; }
+        
+        .animate-pop { animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        @keyframes pop { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        @media print { .no-print { display: none !important; } }
     </style>
 </head>
 <body class="antialiased">
 
-    <!-- Header Desktop -->
-    <header class="bg-white border-b px-12 py-6 flex justify-between items-center sticky top-0 z-50">
-        <div class="flex items-center gap-4">
-            <img src="https://www.lifeskills4youth.eu/wp-content/uploads/2024/07/LS4YOU_Logo_whiteback.jpg" alt="Logo LS4YOU" class="h-12 w-auto">
-            <div class="h-8 w-[2px] bg-slate-100 mx-2"></div>
-            <h1 class="text-xl font-800 tracking-tighter uppercase">Stressomètre</h1>
-        </div>
+    <header class="bg-white px-12 py-6 flex justify-between items-center border-b sticky top-0 z-50 no-print">
         <div class="flex items-center gap-6">
-            <img src="https://static.wixstatic.com/media/dd5dab_47743b1c86024865ba19e623a3db327f~mv2.avif/v1/fill/w_224,h_60,al_c,q_80,enc_avif,quality_auto/dd5dab_47743b1c86024865ba19e623a3db327f~mv2.avif" alt="MLPB" class="h-10 w-auto">
-            <button onclick="location.reload()" class="p-2 text-slate-300 hover:text-ls-red transition-colors">
-                <i data-lucide="refresh-cw" class="w-6 h-6"></i>
-            </button>
+            <img src="https://www.lifeskills4youth.eu/wp-content/uploads/2024/07/LS4YOU_Logo_whiteback.jpg" alt="Logo" class="h-12">
+            <div class="h-8 w-[2px] bg-slate-100"></div>
+            <div>
+                <h1 class="text-xl tracking-tighter uppercase leading-none">Le Jeu de l'Énergie</h1>
+                <p class="text-[9px] text-slate-400 font-bold uppercase tracking-widest mt-1">Écoute tes signaux</p>
+            </div>
         </div>
+        <div class="flex items-center gap-4">
+             <div id="progress-dots" class="flex gap-1 max-w-[200px] flex-wrap justify-center">
+                <!-- Dots dynamiques -->
+            </div>
+        </div>
+        <img src="https://static.wixstatic.com/media/dd5dab_47743b1c86024865ba19e623a3db327f~mv2.avif/v1/fill/w_224,h_60,al_c,q_80,enc_avif,quality_auto/dd5dab_47743b1c86024865ba19e623a3db327f~mv2.avif" alt="MLPB" class="h-8">
     </header>
 
-    <main class="max-w-6xl mx-auto w-full p-12 flex-grow">
-        <div class="halo-turquoise"></div>
-        
-        <div id="app-container" class="content-container">
+    <main class="flex-grow flex flex-col relative px-12 py-10 max-w-7xl mx-auto w-full items-center justify-center">
+        <div class="halo w-[700px] h-[700px] bg-[var(--ls-turquoise)] -top-20 -right-20"></div>
+        <div class="halo w-[500px] h-[500px] bg-[var(--ls-yellow)] -bottom-20 -left-20"></div>
+
+        <div id="game-view" class="w-full flex flex-col items-center gap-12">
             <!-- Injecté par JS -->
         </div>
     </main>
 
-    <!-- Footer Desktop -->
-    <footer>
-        <div class="flex justify-between items-center gap-12">
-            <div class="flex items-center gap-4 border border-white p-2 shrink-0">
-                <img src="https://upload.wikimedia.org/wikipedia/commons/b/b7/Flag_of_Europe.svg" alt="EU Flag" class="w-10">
-                <div class="font-bold leading-none uppercase">
-                    <span class="text-[9px] block opacity-80">Co-funded by</span>
-                    <span class="text-[12px]">the European Union</span>
-                </div>
+    <footer class="no-print">
+        <div class="flex justify-between items-center gap-16">
+            <div class="flex items-center gap-6">
+                <div class="border border-white p-2"><img src="https://upload.wikimedia.org/wikipedia/commons/b/b7/Flag_of_Europe.svg" alt="EU" class="w-12"></div>
+                <div class="font-bold leading-tight uppercase text-[10px]">Co-financé par<br><span class="text-[13px]">l'Union Européenne</span></div>
             </div>
-            <p class="opacity-60 text-justify max-w-2xl leading-relaxed">
-                Funded by the European Union. Views and opinions expressed are however those of the author(s) only and do not necessarily reflect those of the European Union or the Agence Erasmus+ France Jeunesse & Sport (Agence du Service Civique).
+            <p class="opacity-50 text-xs italic text-justify max-w-2xl leading-relaxed">
+                Reconnaître ses émotions est une force. Ce jeu vous aide à identifier vos besoins immédiats pour transformer votre recherche d'emploi en une période de progrès sereine.
             </p>
-            <div class="text-right shrink-0">
-                <span class="block font-bold">© 2026 LS4YOU Project</span>
-                <span class="text-ls-yellow">Data Privacy Statement & Imprint</span>
-            </div>
+            <div class="text-right shrink-0 font-bold">© 2026 LS4YOU</div>
         </div>
     </footer>
 
     <script>
-        const SECTIONS = [
-            { id: 'phys', label: 'Signaux Physiques', icon: 'zap' },
-            { id: 'emo', label: 'Signaux Émotionnels', icon: 'heart' },
-            { id: 'cog', label: 'Signaux Cognitifs', icon: 'brain' },
-            { id: 'beh', label: 'Comportements', icon: 'user' },
-            { id: 'amp', label: 'Pression & Pensées', icon: 'alert-circle' }
-        ];
+        const CARDS = [
+            // PHYSIQUE (8 cartes)
+            { id: 1, cat: 'phys', text: "Je sens des tensions dans mon dos ou ma nuque.", sub: "Signaux du corps" },
+            { id: 2, cat: 'phys', text: "Je me sens fatigué(e) même après avoir dormi.", sub: "Signaux du corps" },
+            { id: 3, cat: 'phys', text: "J'oublie de manger ou je mange sans avoir faim.", sub: "Signaux du corps" },
+            { id: 4, cat: 'phys', text: "J'ai souvent des maux de tête en fin de journée.", sub: "Signaux du corps" },
+            { id: 5, cat: 'phys', text: "Ma respiration est parfois courte ou serrée.", sub: "Signaux du corps" },
+            { id: 6, cat: 'phys', text: "J'ai des problèmes de digestion inhabituels.", sub: "Signaux du corps" },
+            { id: 7, cat: 'phys', text: "Mon cœur s'emballe sans avoir fait d'effort.", sub: "Signaux du corps" },
+            { id: 8, cat: 'phys', text: "J'ai souvent les mains moites ou des tremblements.", sub: "Signaux du corps" },
+            
+            // EMOTIONNEL (8 cartes)
+            { id: 9, cat: 'emo', text: "Le silence des entreprises m'agace ou m'attriste.", sub: "L'esprit & les émotions" },
+            { id: 10, cat: 'emo', text: "J'ai du mal à me concentrer plus de 15 minutes.", sub: "L'esprit & les émotions" },
+            { id: 11, cat: 'emo', text: "Je perds espoir quand je reçois un refus.", sub: "L'esprit & les émotions" },
+            { id: 12, cat: 'emo', text: "Je m'énerve plus facilement que d'habitude.", sub: "L'esprit & les émotions" },
+            { id: 13, cat: 'emo', text: "Je me sens souvent submergé(e) par la situation.", sub: "L'esprit & les émotions" },
+            { id: 14, cat: 'emo', text: "J'ai peur de ne jamais trouver ma place.", sub: "L'esprit & les émotions" },
+            { id: 15, cat: 'emo', text: "Une tristesse inexpliquée revient souvent.", sub: "L'esprit & les émotions" },
+            { id: 16, cat: 'emo', text: "J'ai du mal à déconnecter mon cerveau, même au repos.", sub: "L'esprit & les émotions" },
 
-        const QUESTIONS = [
-            // PHYSIQUE
-            { id: "q1", cat: "phys", text: "Douleurs à l’estomac / nausées sans raison évidente ?" },
-            { id: "q2", cat: "phys", text: "Ton cœur s’emballe même sans effort ?" },
-            { id: "q3", cat: "phys", text: "Mal à respirer / souffle court sans effort ?" },
-            { id: "q4", cat: "phys", text: "Tu transpires plus que d’habitude, même sans bouger ?" },
-            { id: "q5", cat: "phys", text: "Tu manges trop… ou pas assez ?" },
-            { id: "q6", cat: "phys", text: "Souvent crevé(e), même après avoir dormi ?" },
-            // EMOTIONS
-            { id: "q7", cat: "emo", text: "Stress / inquiétude sans trop savoir pourquoi ?" },
-            { id: "q8", cat: "emo", text: "Tu t’énerves plus facilement ?" },
-            { id: "q9", cat: "emo", text: "Un gros coup de blues qui revient ?" },
-            { id: "q10", cat: "emo", text: "Trop de choses à gérer : “c’est trop” ?" },
-            { id: "q11", cat: "emo", text: "Humeur “yo-yo” dans la journée ?" },
-            { id: "q12", cat: "emo", text: "Hyper tendu(e) / agité(e) sans raison claire ?" },
-            { id: "q13", cat: "emo", text: "Tu pleures plus facilement ?" },
-            { id: "q14", cat: "emo", text: "Sensation d’être “déconnecté(e)” de tes émotions ?" },
-            // COGNITIF
-            { id: "q15", cat: "cog", text: "Difficile de te concentrer ?" },
-            { id: "q16", cat: "cog", text: "Tu oublies des choses importantes / simples ?" },
-            { id: "q17", cat: "cog", text: "Pensées qui tournent en boucle ?" },
-            { id: "q18", cat: "cog", text: "Difficile de décider, même pour des petits trucs ?" },
-            { id: "q19", cat: "cog", text: "Tu penses souvent négativement sur toi ?" },
-            { id: "q20", cat: "cog", text: "Tu as du mal à organiser tes idées / rester clair(e) ?" },
-            { id: "q21", cat: "cog", text: "Tu revis des situations stressantes dans ta tête ?" },
-            // COMPORTEMENT
-            { id: "q22", cat: "beh", text: "Tu évites certaines personnes / situations ?" },
-            { id: "q23", cat: "beh", text: "Tu procrastines même quand tu sais que tu dois le faire ?" },
-            { id: "q24", cat: "beh", text: "Tu utilises alcool / cigarettes / autre pour te sentir mieux ?" },
-            { id: "q25", cat: "beh", text: "Petits gestes nerveux (ongles, jambes, etc.) ?" },
-            { id: "q26", cat: "beh", text: "Tu t’énerves facilement / tu es dur(e) sans le vouloir ?" },
-            { id: "q27", cat: "beh", text: "Tu as arrêté des activités que tu aimais ?" },
-            { id: "q28", cat: "beh", text: "Tu te jettes à fond dans une activité pour ne pas penser ?" },
-            { id: "q29", cat: "beh", text: "Difficile de te poser / te détendre ?" },
-            // PRESSION
-            { id: "q30", cat: "amp", text: "Tu imagines souvent le pire scénario ?" },
-            { id: "q31", cat: "amp", text: "Besoin de tout contrôler pour éviter que ça déraille ?" },
-            { id: "q32", cat: "amp", text: "L’imprévu / changement de plan te stresse facilement ?" },
-            { id: "q33", cat: "amp", text: "“Si je rate, c’est un échec total” ?" },
-            { id: "q34", cat: "amp", text: "Tu te critiques souvent / “pas assez bien” ?" },
-            { id: "q35", cat: "amp", text: "“Les autres sont meilleurs que moi” ?" },
-            { id: "q36", cat: "amp", text: "“Je ne mérite pas de réussir / d’être heureux(se)” ?" },
-            { id: "q37", cat: "amp", text: "“Tout est de ma faute quand ça va mal” ?" },
-            { id: "q38", cat: "amp", text: "Impression de courir après le temps ?" },
-            { id: "q39", cat: "amp", text: "“Toujours à la bourre / en retard dans ma vie” ?" }
+            // ORGANISATION (8 cartes)
+            { id: 17, cat: 'org', text: "Mes recherches me semblent désordonnées.", sub: "Ma façon de faire" },
+            { id: 18, cat: 'org', text: "Je repousse souvent les candidatures difficiles.", sub: "Ma façon de faire" },
+            { id: 19, cat: 'org', text: "Je n'arrive pas à m'arrêter de chercher le soir.", sub: "Ma façon de faire" },
+            { id: 20, cat: 'org', text: "Je n'ai pas de planning précis pour ma journée.", sub: "Ma façon de faire" },
+            { id: 21, cat: 'org', text: "Je me perds sur mon téléphone au lieu de postuler.", sub: "Ma façon de faire" },
+            { id: 22, cat: 'org', text: "Mon espace de travail est encombré ou mal rangé.", sub: "Ma façon de faire" },
+            { id: 23, cat: 'org', text: "Je commence plein de choses sans les finir.", sub: "Ma façon de faire" },
+            { id: 24, cat: 'org', text: "Je ne garde pas de trace écrite de mes démarches.", sub: "Ma façon de faire" },
+
+            // SOCIAL (8 cartes)
+            { id: 25, cat: 'soc', text: "Je n'ai pas envie de voir du monde en ce moment.", sub: "Le lien avec les autres" },
+            { id: 26, cat: 'soc', text: "J'ai peur que mes proches me jugent.", sub: "Le lien avec les autres" },
+            { id: 27, cat: 'soc', text: "Je n'ai personne avec qui parler de mes doutes.", sub: "Le lien avec les autres" },
+            { id: 28, cat: 'soc', text: "J'ai l'impression d'être seul(e) face au marché.", sub: "Le lien avec les autres" },
+            { id: 29, cat: 'soc', text: "J'évite les questions sur ma recherche d'emploi.", sub: "Le lien avec les autres" },
+            { id: 30, cat: 'soc', text: "Je n'ose pas demander de l'aide autour de moi.", sub: "Le lien avec les autres" },
+            { id: 31, cat: 'soc', text: "Je manque de contact avec des professionnels.", sub: "Le lien avec les autres" },
+            { id: 32, cat: 'soc', text: "Je me sens isolé(e) socialement en ce moment.", sub: "Le lien avec les autres" }
         ];
 
         let state = {
-            currentSectionIdx: 0,
-            answers: {} // id: value
+            step: 0, 
+            currentIndex: 0,
+            scores: { phys: 0, emo: 0, org: 0, soc: 0 }
         };
 
         const app = {
             init() { this.render(); },
 
             render() {
-                const container = document.getElementById('app-container');
+                const container = document.getElementById('game-view');
                 container.innerHTML = '';
 
-                if (state.currentSectionIdx < SECTIONS.length) {
-                    container.innerHTML = this.viewQuestionnaire();
-                } else {
-                    container.innerHTML = this.viewResults();
-                }
+                if (state.step === 0) container.innerHTML = this.viewHome();
+                else if (state.step === 1) container.innerHTML = this.viewSwiper();
+                else container.innerHTML = this.viewSummary();
+
+                this.updateProgressDots();
                 lucide.createIcons();
             },
 
-            viewQuestionnaire() {
-                const section = SECTIONS[state.currentSectionIdx];
-                const questions = QUESTIONS.filter(q => q.cat === section.id);
-                const progress = ((state.currentSectionIdx + 1) / SECTIONS.length) * 100;
+            updateProgressDots() {
+                const dotContainer = document.getElementById('progress-dots');
+                if (!dotContainer) return;
+                dotContainer.innerHTML = '';
+                if (state.step === 1) {
+                    CARDS.forEach((_, i) => {
+                        const dot = document.createElement('div');
+                        dot.className = `w-1.5 h-1.5 rounded-full transition-all ${i === state.currentIndex ? 'bg-[var(--ls-red)] scale-150' : (i < state.currentIndex ? 'bg-[var(--ls-turquoise)]' : 'bg-slate-200')}`;
+                        dotContainer.appendChild(dot);
+                    });
+                }
+            },
 
+            viewHome() {
                 return `
-                    <div class="animate-fade">
-                        <div class="flex justify-between items-end mb-8">
-                            <div>
-                                <span class="bg-ls-turquoise text-white px-3 py-1 rounded-full text-[10px] font-800 uppercase tracking-widest mb-4 inline-block">Séquence ${state.currentSectionIdx + 1}/5</span>
-                                <h2 class="text-4xl font-800 uppercase tracking-tighter">${section.label}</h2>
-                            </div>
-                            <div class="text-right w-64">
-                                <div class="flex justify-between text-[10px] font-bold uppercase text-slate-400 mb-2">
-                                    <span>Progression</span>
-                                    <span>${Math.round(progress)}%</span>
+                    <div class="text-center animate-fade py-10 flex flex-col items-center">
+                        <div class="w-32 h-32 bg-red-50 text-ls-red rounded-full flex items-center justify-center mb-8 shadow-inner">
+                            <i data-lucide="hand" class="w-16 h-16"></i>
+                        </div>
+                        <h2 class="text-7xl font-800 tracking-tighter uppercase mb-6 leading-none text-slate-800">C'est toi <br><span class="text-ls-red">ou pas ?</span></h2>
+                        <p class="text-slate-500 text-xl max-w-2xl mb-12 font-medium leading-relaxed">
+                            Nous allons te présenter 32 situations réelles de recherche d'emploi. <br>
+                            <b>Swipe à droite</b> (ou Oui) si c'est ce que tu vis en ce moment. <br>
+                            <b>Swipe à gauche</b> (ou Non) si ce n'est pas le cas.
+                        </p>
+                        <button onclick="state.step=1; app.render();" class="btn-primary" style="background: var(--ls-red); padding: 1.25rem 4rem; border-radius: 50px; color: white; font-weight: 800; text-transform: uppercase;">Lancer le diagnostic</button>
+                    </div>
+                `;
+            },
+
+            viewSwiper() {
+                const card = CARDS[state.currentIndex];
+                return `
+                    <div class="flex flex-col items-center gap-12 w-full animate-pop">
+                        <div class="card-container">
+                            <div id="active-card" class="swipe-card">
+                                <span class="text-[10px] font-800 uppercase tracking-widest text-ls-turquoise mb-4">${card.sub}</span>
+                                <h2 class="text-3xl font-bold text-slate-800 leading-tight px-4">${card.text}</h2>
+                                <div class="mt-16 flex gap-4 text-slate-200">
+                                    <i data-lucide="arrow-left-circle"></i>
+                                    <span class="text-[10px] font-bold uppercase tracking-widest">Balayer</span>
+                                    <i data-lucide="arrow-right-circle"></i>
                                 </div>
-                                <div class="progress-bar-bg"><div class="progress-bar-fill" style="width: ${progress}%"></div></div>
                             </div>
                         </div>
 
-                        <div class="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden mb-12">
-                            <div class="grid grid-cols-12 bg-slate-50 p-4 text-[10px] font-800 uppercase tracking-widest text-slate-400 border-b">
-                                <div class="col-span-8 px-4">Question</div>
-                                <div class="col-span-4 flex justify-between px-8 text-center">
-                                    <span class="w-12">Jamais</span>
-                                    <span class="w-12">Parfois</span>
-                                    <span class="w-12">Souvent</span>
+                        <div class="flex gap-16 items-center">
+                            <button onclick="app.swipe('left')" class="control-btn btn-no" title="Pas du tout">
+                                <i data-lucide="x" class="w-8 h-8"></i>
+                            </button>
+                            <button onclick="app.swipe('right')" class="control-btn btn-yes" title="C'est moi">
+                                <i data-lucide="check" class="w-10 h-10"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            },
+
+            swipe(direction) {
+                const cardEl = document.getElementById('active-card');
+                const cardData = CARDS[state.currentIndex];
+
+                if (direction === 'right') {
+                    cardEl.classList.add('swipe-right');
+                    state.scores[cardData.cat]++;
+                } else {
+                    cardEl.classList.add('swipe-left');
+                }
+
+                setTimeout(() => {
+                    if (state.currentIndex < CARDS.length - 1) {
+                        state.currentIndex++;
+                        this.render();
+                    } else {
+                        state.step = 2;
+                        this.render();
+                    }
+                }, 400);
+            },
+
+            viewSummary() {
+                const s = state.scores;
+                // Calcul du nombre de cartes par catégorie (ici 8)
+                const counts = { phys: 8, emo: 8, org: 8, soc: 8 };
+                
+                return `
+                    <div class="animate-fade w-full max-w-6xl pb-20">
+                        <div class="text-center mb-16">
+                            <div class="w-24 h-24 bg-ls-turquoise rounded-full flex items-center justify-center mx-auto mb-6 text-white shadow-lg">
+                                <i data-lucide="compass" class="w-12 h-12"></i>
+                            </div>
+                            <h2 class="text-5xl tracking-tighter uppercase mb-4 text-slate-800">Ton Panorama <span class="text-ls-red">D'Énergie</span></h2>
+                            <p class="text-slate-500 text-xl font-medium">Voici l'état de tes 4 batteries essentielles.</p>
+                        </div>
+
+                        <div class="grid grid-cols-4 gap-8 mb-16">
+                            ${this.renderGauge('Le Corps', s.phys, counts.phys, 'Tensions physiques')}
+                            ${this.renderGauge('L\'Esprit', s.emo, counts.emo, 'Charge mentale')}
+                            ${this.renderGauge('La Méthode', s.org, counts.org, 'Organisation')}
+                            ${this.renderGauge('Le Lien', s.soc, counts.soc, 'Besoin de soutien')}
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-10 items-stretch">
+                            <div class="ls-card p-12 border-t-[12px] border-ls-turquoise h-full">
+                                <h3 class="text-2xl mb-8 uppercase flex items-center gap-3"><i data-lucide="shield-check" class="text-ls-turquoise"></i> Mesures de Protection</h3>
+                                <div class="space-y-8">
+                                    ${this.getAdvice(counts)}
                                 </div>
                             </div>
 
-                            ${questions.map((q, idx) => `
-                                <div class="grid grid-cols-12 p-6 q-row items-center">
-                                    <div class="col-span-8 px-4 font-semibold text-slate-700">${q.text}</div>
-                                    <div class="col-span-4 flex justify-between px-8">
-                                        <button onclick="app.setAnswer('${q.id}', 0)" class="opt-btn ${state.answers[q.id] === 0 ? 'selected' : ''}" data-val="0">0</button>
-                                        <button onclick="app.setAnswer('${q.id}', 1)" class="opt-btn ${state.answers[q.id] === 1 ? 'selected' : ''}" data-val="1">1</button>
-                                        <button onclick="app.setAnswer('${q.id}', 2)" class="opt-btn ${state.answers[q.id] === 2 ? 'selected' : ''}" data-val="2">2</button>
+                            <div class="ls-card p-12 border-t-[12px] border-ls-red bg-slate-50">
+                                <h3 class="text-2xl mb-8 uppercase flex items-center gap-3"><i data-lucide="zap" class="text-ls-red"></i> Routine de Résilience</h3>
+                                <div class="space-y-6 text-slate-600 font-medium">
+                                    <div class="flex gap-4 p-5 bg-white rounded-3xl shadow-sm border border-slate-100">
+                                        <div class="w-10 h-10 rounded-2xl bg-red-50 text-ls-red flex items-center justify-center shrink-0 font-bold">1</div>
+                                        <p class="text-sm leading-relaxed"><b>Coupure numérique :</b> Pose le téléphone 1h avant de dormir pour réduire les micro-réveils de 40%.</p>
+                                    </div>
+                                    <div class="flex gap-4 p-5 bg-white rounded-3xl shadow-sm border border-slate-100">
+                                        <div class="w-10 h-10 rounded-2xl bg-red-50 text-ls-red flex items-center justify-center shrink-0 font-bold">2</div>
+                                        <p class="text-sm leading-relaxed"><b>Respiration 4-7-8 :</b> Calme ton système nerveux dès que la frustration monte.</p>
+                                    </div>
+                                    <div class="flex gap-4 p-5 bg-white rounded-3xl shadow-sm border border-slate-100">
+                                        <div class="w-10 h-10 rounded-2xl bg-red-50 text-ls-red flex items-center justify-center shrink-0 font-bold">3</div>
+                                        <p class="text-sm leading-relaxed"><b>Règle des 3 :</b> Note 3 petites réussites chaque soir pour booster ta dopamine.</p>
                                     </div>
                                 </div>
-                            `).join('')}
+                            </div>
                         </div>
 
-                        <div class="flex justify-between items-center">
-                            <button onclick="app.prev()" class="px-8 py-4 border-2 border-slate-100 rounded-full font-bold uppercase text-xs hover:bg-slate-50 transition-all ${state.currentSectionIdx === 0 ? 'invisible' : ''}">Retour</button>
-                            <button onclick="app.next()" class="px-12 py-5 btn-primary font-800 uppercase tracking-widest disabled:opacity-50 disabled:grayscale" ${this.isSectionComplete() ? '' : 'disabled'}>
-                                ${state.currentSectionIdx === SECTIONS.length - 1 ? 'Voir mes résultats' : 'Séquence suivante'}
+                        <div class="flex justify-center gap-6 no-print mt-20">
+                            <button onclick="window.print()" class="px-12 py-5 border-2 border-slate-200 rounded-full font-bold uppercase tracking-widest text-xs flex items-center gap-3 hover:bg-white hover:border-ls-turquoise transition-all">
+                                <i data-lucide="download"></i> Télécharger ma boussole
                             </button>
+                            <button onclick="location.reload()" class="bg-slate-900 text-white px-12 py-5 rounded-full font-bold uppercase tracking-widest text-xs hover:scale-105 transition-transform">Recommencer</button>
                         </div>
                     </div>
                 `;
             },
 
-            setAnswer(id, val) {
-                state.answers[id] = val;
-                this.render();
-            },
-
-            isSectionComplete() {
-                const section = SECTIONS[state.currentSectionIdx];
-                const sectionQs = QUESTIONS.filter(q => q.cat === section.id);
-                return sectionQs.every(q => state.answers.hasOwnProperty(q.id));
-            },
-
-            next() {
-                if (this.isSectionComplete()) {
-                    state.currentSectionIdx++;
-                    this.render();
-                }
-            },
-
-            prev() {
-                if (state.currentSectionIdx > 0) {
-                    state.currentSectionIdx--;
-                    this.render();
-                }
-            },
-
-            viewResults() {
-                const scores = this.calculateScores();
-                const globalPct = scores.global;
+            renderGauge(title, val, max, sub) {
+                const pct = Math.round((val / max) * 100);
+                const color = pct >= 60 ? 'var(--ls-red)' : (pct >= 30 ? 'var(--ls-yellow)' : 'var(--ls-turquoise)');
+                const dashArray = 314.15;
+                const dashOffset = dashArray - (dashArray * pct / 100);
                 
-                let profileTitle = "🧘 Mode Tranquille";
-                let profileDesc = "Tu sembles plutôt stable. Ton stress est sous contrôle.";
-                let accentColor = "#4ade80";
-
-                if (globalPct > 25) { 
-                    profileTitle = "🎛️ Mode Ajustement"; 
-                    profileDesc = "Quelques réglages sont nécessaires pour rester à l'équilibre."; 
-                    accentColor = "#FFD166"; // LS Yellow
-                }
-                if (globalPct > 50) { 
-                    profileTitle = "⚡ Mode Surcharge"; 
-                    profileDesc = "Le stress prend trop de place. Il est temps de ralentir."; 
-                    accentColor = "#FF4B5C"; // LS Red
-                }
-                if (globalPct > 75) { 
-                    profileTitle = "🚨 Mode Alerte"; 
-                    profileDesc = "Niveau critique. Demande de l'aide et délègue tes priorités."; 
-                    accentColor = "#b91c1c"; 
-                }
-
                 return `
-                    <div class="animate-fade text-center">
-                        <div class="mb-16">
-                            <h2 class="text-6xl font-800 tracking-tighter uppercase mb-4">Ton <span class="text-[#FF4B5C]">Baromètre</span></h2>
-                            <p class="text-slate-500 text-lg">Voici l'analyse de tes signaux de stress actuels.</p>
+                    <div class="ls-card p-10 flex flex-col items-center text-center hover:scale-105 transition-transform bg-white">
+                        <span class="text-[9px] font-800 uppercase tracking-widest text-slate-300 mb-2">${sub}</span>
+                        <h4 class="text-lg mb-6 uppercase text-slate-700">${title}</h4>
+                        <div class="relative w-28 h-28 flex items-center justify-center">
+                            <svg class="w-full h-full -rotate-90">
+                                <circle cx="56" cy="56" r="50" fill="transparent" stroke="#f1f5f9" stroke-width="8"/>
+                                <circle cx="56" cy="56" r="50" fill="transparent" stroke="${color}" stroke-width="8" 
+                                    stroke-dasharray="${dashArray}" stroke-dashoffset="${dashOffset}"
+                                    class="gauge-circle" stroke-linecap="round"/>
+                            </svg>
+                            <span class="absolute text-xl font-800" style="color: ${color}">${pct}%</span>
                         </div>
-
-                        <div class="grid grid-cols-12 gap-12 items-start mb-16">
-                            <!-- Gauge -->
-                            <div class="col-span-4 bg-white p-10 rounded-[40px] border border-slate-100 shadow-xl relative overflow-hidden">
-                                <div class="relative z-10">
-                                    <div class="text-xs font-800 text-slate-400 uppercase mb-4 tracking-widest">Score Global</div>
-                                    <div class="text-7xl font-800 mb-2" style="color: ${accentColor}">${globalPct}%</div>
-                                    <div class="font-bold text-lg mb-6">${profileTitle}</div>
-                                    <p class="text-sm text-slate-400 leading-relaxed">${profileDesc}</p>
-                                </div>
-                                <div class="absolute bottom-0 left-0 w-full h-2" style="background-color: ${accentColor}"></div>
-                            </div>
-
-                            <!-- Dimension Details -->
-                            <div class="col-span-8 space-y-6 text-left">
-                                ${SECTIONS.map(s => {
-                                    const val = scores.dims[s.id];
-                                    return `
-                                        <div class="space-y-2">
-                                            <div class="flex justify-between items-end">
-                                                <span class="font-bold text-sm uppercase tracking-wider text-slate-700">${s.label}</span>
-                                                <span class="font-800 text-slate-400 text-xs">${val}%</span>
-                                            </div>
-                                            <div class="progress-bar-bg"><div class="progress-bar-fill" style="width: ${val}%"></div></div>
-                                        </div>
-                                    `;
-                                }).join('')}
-                            </div>
-                        </div>
-
-                        <!-- Action Plan -->
-                        <div class="bg-slate-50 p-12 rounded-[50px] border border-slate-100 mb-12 text-left">
-                            <h3 class="text-2xl font-800 uppercase mb-8 flex items-center gap-3">
-                                <i data-lucide="check-circle" class="text-ls-turquoise"></i>
-                                Ton Plan de Régulation Rapide
-                            </h3>
-                            <div class="grid grid-cols-3 gap-8">
-                                <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
-                                    <h4 class="font-bold text-ls-red mb-2 uppercase text-xs tracking-widest">Action n°1</h4>
-                                    <p class="text-sm text-slate-600 italic">"Teste la respiration 4-4-6 (inspire 4s, bloque 4s, expire 6s) trois fois par jour."</p>
-                                </div>
-                                <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
-                                    <h4 class="font-bold text-ls-yellow mb-2 uppercase text-xs tracking-widest">Action n°2</h4>
-                                    <p class="text-sm text-slate-600 italic">"Découpe ta tâche prioritaire en 3 mini-étapes de 10 minutes maximum."</p>
-                                </div>
-                                <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
-                                    <h4 class="font-bold text-ls-turquoise mb-2 uppercase text-xs tracking-widest">Action n°3</h4>
-                                    <p class="text-sm text-slate-600 italic">"Identifie une personne 'ressource' à qui parler si la jauge dépasse 60%."</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="flex justify-center gap-4 no-print">
-                            <button onclick="window.print()" class="px-12 py-5 border-2 border-slate-200 rounded-full font-bold uppercase text-xs flex items-center gap-3 hover:bg-slate-50 transition-all text-slate-400">
-                                <i data-lucide="download" class="w-5 h-5"></i> Exporter mes résultats
-                            </button>
-                            <button onclick="location.reload()" class="px-12 py-5 btn-primary font-800 uppercase tracking-widest">Recommencer l'atelier</button>
-                        </div>
+                        <p class="mt-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                            ${pct >= 60 ? '⚠️ Surcharge' : (pct >= 30 ? '👀 Vigilance' : '✅ Équilibre')}
+                        </p>
                     </div>
                 `;
             },
 
-            calculateScores() {
-                const res = { global: 0, dims: {} };
-                let totalPoints = 0;
-                let maxPoints = QUESTIONS.length * 2;
+            getAdvice(counts) {
+                const s = state.scores;
+                const pcts = {
+                    phys: (s.phys / counts.phys) * 100,
+                    emo: (s.emo / counts.emo) * 100,
+                    org: (s.org / counts.org) * 100,
+                    soc: (s.soc / counts.soc) * 100
+                };
 
-                SECTIONS.forEach(s => {
-                    const sectionQs = QUESTIONS.filter(q => q.cat === s.id);
-                    let sectionPoints = 0;
-                    sectionQs.forEach(q => sectionPoints += (state.answers[q.id] || 0));
-                    res.dims[s.id] = Math.round((sectionPoints / (sectionQs.length * 2)) * 100);
-                    totalPoints += sectionPoints;
-                });
-
-                res.global = Math.round((totalPoints / maxPoints) * 100);
-                return res;
+                let advices = [];
+                if(pcts.phys >= 50) advices.push({ t: "Le Corps en Alerte", d: "Pense à bouger 30 min (marche, natation). L'activité physique libère des endorphines qui réduisent l'anxiété de 30%." });
+                if(pcts.emo >= 50) advices.push({ t: "Le Grand Huit Émotionnel", d: "Pratique la cohérence cardiaque (5s inspire, 5s expire). Cela apaise ton système nerveux en 3 minutes." });
+                if(pcts.org >= 50) advices.push({ t: "Le Brouillard de la Méthode", d: "Utilise la méthode SMART : fixe-toi un seul micro-objectif concret pour demain matin (ex: 'appeler à 10h')." });
+                if(pcts.soc >= 50) advices.push({ t: "L'Isolement Risqué", d: "Verbalise tes doutes avec une personne de confiance ou ton conseiller. Partager tes peurs les rend moins lourdes." });
+                
+                if(advices.length === 0) return `<p class="italic text-slate-400 text-center py-10 font-medium leading-relaxed">Tes signaux sont excellents. Ta routine de recherche semble protectrice et équilibrée. Continue ainsi !</p>`;
+                
+                return advices.map(a => `
+                    <div class="flex gap-6 items-start animate-fade">
+                        <div class="w-12 h-12 bg-indigo-50 text-ls-turquoise rounded-2xl flex items-center justify-center shrink-0 shadow-sm">
+                            <i data-lucide="lightbulb" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-slate-700 uppercase text-xs mb-2 tracking-wide">${a.t}</h4>
+                            <p class="text-xs text-slate-500 leading-relaxed font-medium">${a.d}</p>
+                        </div>
+                    </div>
+                `).join('');
             }
         };
 
